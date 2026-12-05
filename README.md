@@ -126,7 +126,8 @@ Comprador con su perfil inicial. Hay tres cuentas de prueba verificadas
 por API. El usuario confirmó ingreso, sesión al recargar y cierre de sesión en
 navegador para los tres roles. La prueba Android sigue pendiente. El catálogo y el registro de propiedades
 están conectados a Firestore. Las oportunidades también se guardan en la nube
-y cada agente consulta y modifica únicamente las propias.
+y cada agente consulta y modifica únicamente las propias. Los filtros del catálogo
+se recuerdan localmente por cuenta al pulsar Filtrar.
 La configuración local necesaria se documenta en [`docs/firebase.md`](docs/firebase.md).
 
 La definición del MVP se almacenará en

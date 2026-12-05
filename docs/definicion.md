@@ -467,6 +467,12 @@ entregable final terminado.
 
 ### 14.2 Estructura actual de `lib/`
 
+Las preferencias del catálogo conservan ciudad y tipo de inmueble por UID al
+pulsar Filtrar, mediante SharedPreferences local. Se restauran al recargar o
+volver a ingresar en el mismo navegador/origen o dispositivo. No contienen
+credenciales ni sustituyen SQLite. El usuario confirmó la restauración al recargar y volver a ingresar y la
+separación por cuenta. El manejo de errores también tiene pruebas locales.
+
 ```text
 lib/
 ├── main.dart

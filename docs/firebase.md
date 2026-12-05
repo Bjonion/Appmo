@@ -271,3 +271,31 @@ El usuario confirmó la validación manual en Web el 5 de diciembre de 2026:
 crear una oportunidad, cambiar el reparto a 60/40 y volver a ingresar conserva
 los valores y no duplica el registro. Comprador y
 Propietario no deben ver la acción Oportunidades.
+
+## Preferencias del catálogo — rama de Andrés
+
+El bloque de oportunidades se registró con Julián en `3fe57c6`. Las preferencias
+se preparan en `codex/andres-preferencias-catalogo`, basada en ese commit.
+
+`shared_preferences` 2.5.6, mediante `SharedPreferencesAsync`, guarda un único
+JSON con ciudad y tipo de inmueble bajo `inmoconecta.catalogo.v1.{uid}`. No se
+almacenan contraseñas, tokens ni roles. La preferencia no se borra al cerrar
+sesión: se restaura al volver a entrar con la misma cuenta, sin mezclar usuarios.
+
+Se guarda al pulsar **Filtrar**, no al cambiar provisionalmente un selector.
+Al entrar se restaura antes de consultar el catálogo y se aplica a sus datos.
+Los selectores reflejan el valor restaurado. Seleccionar Todas/Todos y pulsar
+Filtrar guarda nuevamente la selección sin restricciones. Los valores antiguos,
+corruptos o desconocidos vuelven a opciones válidas. Ante un fallo de lectura o
+escritura se muestra un aviso; el filtrado sigue funcionando y se puede volver
+a pulsar Filtrar para guardar.
+
+En Web el almacenamiento es local al navegador y al origen (host y puerto).
+No se sincroniza entre dispositivos, perfiles de navegador ni direcciones de
+prueba con puertos distintos. Borrar datos del sitio elimina estas preferencias.
+Esto no implementa SQLite, caché de inmuebles ni acceso sin conexión a Firebase.
+
+El usuario confirmó la validación manual en Web el 5 de diciembre de 2026:
+los filtros se conservan al recargar y volver a ingresar, y cada cuenta
+mantiene su propia selección. Para
+esta prueba usar siempre la misma dirección local.

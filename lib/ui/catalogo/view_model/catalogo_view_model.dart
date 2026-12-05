@@ -2,9 +2,14 @@ import 'package:flutter/foundation.dart';
 
 import '../../../domain/models/propiedad.dart';
 import '../../../data/repository/propiedades_repository.dart';
+import '../../../data/repository/preferencias_catalogo_repository.dart';
 
 class CatalogoViewModel extends ChangeNotifier {
-  CatalogoViewModel(this._repository);
+  CatalogoViewModel(this._repository, {this.preferencias});
+  final PreferenciasCatalogoRepository? preferencias;
+  bool _preferenciasLeidas = false;
+  bool guardandoFiltros = false;
+  String? avisoPreferencias;
   final PropiedadesRepository _repository;
   List<Propiedad> _propiedades = [];
   List<Propiedad> _resultados = [];
@@ -22,6 +27,19 @@ class CatalogoViewModel extends ChangeNotifier {
     error = null;
     notifyListeners();
     try {
+      if (!_preferenciasLeidas) {
+        _preferenciasLeidas = true;
+        try {
+          final filtros = await preferencias?.leer();
+          if (_cerrado) return;
+          if (filtros != null) {
+            ciudadSeleccionada = filtros.ciudad;
+            tipoSeleccionado = filtros.tipo;
+          }
+        } catch (_) {
+          avisoPreferencias = 'No se pudieron recuperar tus filtros. Puedes elegirlos de nuevo.';
+        }
+      }
       final datos = await _repository.consultar();
       if (_cerrado) return;
       _propiedades = datos;
@@ -48,9 +66,23 @@ class CatalogoViewModel extends ChangeNotifier {
         .toList();
   }
 
-  void aplicarFiltros() {
+  Future<void> aplicarFiltros() async {
+    if (guardandoFiltros || _cerrado) return;
     _filtrar();
+    avisoPreferencias = null;
+    guardandoFiltros = preferencias != null;
     notifyListeners();
+    if (preferencias == null) return;
+    try {
+      await preferencias!.guardar(ciudadSeleccionada, tipoSeleccionado);
+    } catch (_) {
+      if (!_cerrado) avisoPreferencias = 'Los filtros se aplicaron, pero no se pudieron recordar. Pulsa Filtrar para reintentar.';
+    } finally {
+      if (!_cerrado) {
+        guardandoFiltros = false;
+        notifyListeners();
+      }
+    }
   }
 
   Future<void> agregar(Propiedad propiedad) async {
@@ -62,7 +94,8 @@ class CatalogoViewModel extends ChangeNotifier {
         (p) => propiedad.id.isEmpty || p.id != propiedad.id,
       ),
     ];
-    aplicarFiltros();
+    _filtrar();
+    notifyListeners();
   }
 
   @override

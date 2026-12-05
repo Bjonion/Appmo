@@ -15,7 +15,8 @@ de propiedades son asíncronos; el ViewModel mantiene estado de carga, error y
 resultados. El formulario espera la escritura antes de volver al catálogo.
 `PropiedadesMemoriaService` queda disponible para las pruebas del prototipo.
 Las oportunidades reales utilizan `FirestoreOportunidadesService` y un contrato
-asíncrono; su fuente en memoria queda para pruebas. SQLite sigue pendiente.
+asíncrono; su fuente en memoria queda para pruebas. Las preferencias del catálogo usan un servicio local de SharedPreferences,
+separado por UID e inyectado en su ViewModel. SQLite sigue pendiente.
 
 El bloque de acceso de Andrés terminó en `bb5be39`. La persistencia de
 propiedades de Julián se registró en `b898719`. Las oportunidades se preparan

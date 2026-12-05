@@ -1,3 +1,4 @@
+import '../../../data/repository/preferencias_catalogo_repository.dart';
 import '../../../data/repository/oportunidades_repository.dart';
 import '../../../data/repository/propiedades_repository.dart';
 
@@ -17,10 +18,12 @@ class CatalogoPantalla extends StatefulWidget {
     required this.rol,
     this.cerrarSesion,
     this.repository,
+    this.preferencias,
     this.oportunidadesRepository,
   });
 
   final PropiedadesRepository? repository;
+  final PreferenciasCatalogoRepository? preferencias;
   final OportunidadesRepository? oportunidadesRepository;
 
   final Future<void> Function()? cerrarSesion;
@@ -46,7 +49,10 @@ class _CatalogoPantallaState extends State<CatalogoPantalla> {
     super.initState();
     _viewModel = widget.repository == null
         ? DependenciasDemo.catalogo()
-        : CatalogoViewModel(widget.repository!);
+        : CatalogoViewModel(
+            widget.repository!,
+            preferencias: widget.preferencias,
+          );
     _viewModel.addListener(_actualizar);
     _viewModel.cargar();
   }
@@ -59,7 +65,7 @@ class _CatalogoPantallaState extends State<CatalogoPantalla> {
     super.dispose();
   }
 
-  void _aplicarFiltros() => _viewModel.aplicarFiltros();
+  Future<void> _aplicarFiltros() => _viewModel.aplicarFiltros();
 
   Future<void> _abrirFormularioPropiedad() async {
     final nuevaPropiedad = await Navigator.push<Propiedad>(
@@ -154,6 +160,11 @@ class _CatalogoPantallaState extends State<CatalogoPantalla> {
           ),
           const SizedBox(height: 14),
           _construirFiltros(),
+          if (_viewModel.avisoPreferencias != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(_viewModel.avisoPreferencias!),
+            ),
           if (widget.rol != 'Comprador') ...[
             const SizedBox(height: 16),
             _construirAccionesDelRol(),
@@ -203,6 +214,7 @@ class _CatalogoPantallaState extends State<CatalogoPantalla> {
         child: Column(
           children: [
             DropdownButtonFormField<String>(
+              key: ValueKey('ciudad-$_ciudadSeleccionada'),
               initialValue: _ciudadSeleccionada,
               decoration: const InputDecoration(
                 labelText: 'Ciudad',
@@ -215,14 +227,17 @@ class _CatalogoPantallaState extends State<CatalogoPantalla> {
                         DropdownMenuItem(value: ciudad, child: Text(ciudad)),
                   )
                   .toList(),
-              onChanged: (ciudad) {
-                if (ciudad != null) {
-                  _ciudadSeleccionada = ciudad;
-                }
-              },
+              onChanged: _viewModel.cargando || _viewModel.guardandoFiltros
+                  ? null
+                  : (ciudad) {
+                      if (ciudad != null) {
+                        _ciudadSeleccionada = ciudad;
+                      }
+                    },
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
+              key: ValueKey('tipo-$_tipoSeleccionado'),
               initialValue: _tipoSeleccionado,
               decoration: const InputDecoration(
                 labelText: 'Tipo de inmueble',
@@ -234,18 +249,22 @@ class _CatalogoPantallaState extends State<CatalogoPantalla> {
                     (tipo) => DropdownMenuItem(value: tipo, child: Text(tipo)),
                   )
                   .toList(),
-              onChanged: (tipo) {
-                if (tipo != null) {
-                  _tipoSeleccionado = tipo;
-                }
-              },
+              onChanged: _viewModel.cargando || _viewModel.guardandoFiltros
+                  ? null
+                  : (tipo) {
+                      if (tipo != null) {
+                        _tipoSeleccionado = tipo;
+                      }
+                    },
             ),
             const SizedBox(height: 14),
             SizedBox(
               width: double.infinity,
               height: 48,
               child: FilledButton.icon(
-                onPressed: _aplicarFiltros,
+                onPressed: _viewModel.cargando || _viewModel.guardandoFiltros
+                    ? null
+                    : _aplicarFiltros,
                 icon: const Icon(Icons.search),
                 label: const Text('Filtrar'),
               ),

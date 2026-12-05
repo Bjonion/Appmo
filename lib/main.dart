@@ -1,3 +1,5 @@
+import 'data/repository/preferencias_catalogo_repository.dart';
+import 'data/service/local/preferencias_local_service.dart';
 import 'data/repository/oportunidades_repository.dart';
 import 'data/service/remote/firestore_oportunidades_service.dart';
 import 'data/repository/propiedades_repository.dart';
@@ -31,6 +33,8 @@ Future<void> main() async {
     MainApp(
       inicio: SesionPantalla(
         sesion: sesion,
+        preferencias: (uid) =>
+            PreferenciasCatalogoRepository(PreferenciasLocalService(), uid),
         oportunidades: (uid) => OportunidadesRepository(
           FirestoreOportunidadesService(FirebaseFirestore.instance, uid),
         ),
