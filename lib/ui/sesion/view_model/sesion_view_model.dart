@@ -40,6 +40,10 @@ class SesionViewModel extends ChangeNotifier {
     notifyListeners();
     if (nuevo == null) return;
     try {
+      if (nuevo.correo != null) {
+        await perfiles.crearCompradorSiFalta(nuevo.id, nuevo.correo!);
+        if (_cerrado || revision != _revision) return;
+      }
       final resultado = await perfiles.consultar(nuevo.id);
       if (_cerrado || revision != _revision) return;
       perfil = resultado;
@@ -58,6 +62,12 @@ class SesionViewModel extends ChangeNotifier {
   }
 
   Future<void> salir() => auth.cerrarSesion();
+
+  Future<void> registrar(String correo, String clave) async {
+    await auth.registrar(correo, clave);
+    // El evento de Authentication resuelve el perfil. Si la creación falla,
+    // Reintentar o un nuevo ingreso recuperan el perfil sin duplicar la cuenta.
+  }
 
   @override
   void dispose() {

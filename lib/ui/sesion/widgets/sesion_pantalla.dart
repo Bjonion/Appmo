@@ -53,7 +53,12 @@ class SesionPantalla extends StatelessWidget {
         );
       }
       final perfil = sesion.perfil;
-      if (perfil == null) return AccesoPantalla(ingresar: sesion.ingresar);
+      if (perfil == null) {
+        return AccesoPantalla(
+          ingresar: sesion.ingresar,
+          registrar: sesion.registrar,
+        );
+      }
       // Un navegador por identidad elimina todas las rutas privadas al salir.
       return Navigator(
         key: ValueKey('${perfil.id}:${perfil.rol}'),

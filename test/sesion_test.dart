@@ -34,6 +34,14 @@ class AuthPrueba implements AutenticacionService {
 }
 
 class PerfilesPrueba implements PerfilesService {
+  bool fallaCreacion = false;
+  int intentos = 0;
+  @override
+  Future<void> crearCompradorSiFalta(String uid, String correo) async {
+    intentos++;
+    if (fallaCreacion) throw Exception('sin conexión');
+  }
+
   Future<Map<String, dynamic>?> Function(String) respuesta = (_) async => {
     'rol': 'Agente',
   };
@@ -56,6 +64,20 @@ void main() {
   tearDown(() async {
     sesion.dispose();
     await auth.eventos.close();
+  });
+
+  test('Registro recupera perfil fallido sin crear otra identidad', () async {
+    perfiles.fallaCreacion = true;
+    perfiles.respuesta = (_) async => {'rol': 'Comprador'};
+    await sesion.registrar('nuevo@example.com', 'correcta');
+    await Future<void>.delayed(Duration.zero);
+    expect(sesion.usuario?.id, 'uid');
+    expect(sesion.perfil, isNull);
+    expect(sesion.error, isNotNull);
+    perfiles.fallaCreacion = false;
+    await sesion.reintentar();
+    expect(sesion.perfil?.rol, 'Comprador');
+    expect(perfiles.intentos, 2);
   });
 
   test('Perfil ausente o rol desconocido bloquea acceso', () async {

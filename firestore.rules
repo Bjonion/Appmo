@@ -1,10 +1,18 @@
-// Reglas de la etapa de acceso: perfil propio de solo lectura.
+// El cliente solo puede crear su perfil inicial como Comprador.
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     match /usuarios/{uid} {
       allow get: if request.auth != null && request.auth.uid == uid;
-      allow list, create, update, delete: if false;
+      allow create: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasAll(['id', 'correo', 'rol', 'fechaCreacion'])
+        && request.resource.data.keys().hasOnly(['id', 'correo', 'rol', 'fechaCreacion'])
+        && request.resource.data.id == uid
+        && request.resource.data.correo == request.auth.token.email
+        && request.resource.data.rol == 'Comprador'
+        && request.resource.data.fechaCreacion == request.time;
+      allow list, update, delete: if false;
     }
     match /{document=**} {
       allow read, write: if false;

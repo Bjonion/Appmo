@@ -5,9 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:appflutter/ui/catalogo/widgets/catalogo_pantalla.dart';
 
 class AccesoPantalla extends StatefulWidget {
-  const AccesoPantalla({super.key, this.ingresar});
+  const AccesoPantalla({super.key, this.ingresar, this.registrar});
 
   final Future<void> Function(String correo, String clave)? ingresar;
+  final Future<void> Function(String correo, String clave)? registrar;
 
   @override
   State<AccesoPantalla> createState() => _AccesoPantallaState();
@@ -33,6 +34,7 @@ class _AccesoPantallaState extends State<AccesoPantalla> {
   }
 
   bool _enviando = false;
+  bool _registro = false;
   String? _error;
 
   Future<void> _ingresar() async {
@@ -47,7 +49,7 @@ class _AccesoPantallaState extends State<AccesoPantalla> {
         _error = null;
       });
       try {
-        await widget.ingresar!(
+        await (_registro ? widget.registrar! : widget.ingresar!)(
           _correoController.text,
           _contrasenaController.text,
         );
@@ -163,7 +165,11 @@ class _AccesoPantallaState extends State<AccesoPantalla> {
                               child: FilledButton(
                                 onPressed: _enviando ? null : _ingresar,
                                 child: Text(
-                                  _enviando ? 'Ingresando…' : 'Ingresar',
+                                  _enviando
+                                      ? 'Procesando…'
+                                      : (_registro
+                                            ? 'Crear cuenta'
+                                            : 'Ingresar'),
                                   style: TextStyle(
                                     fontSize: 17,
                                     fontWeight: FontWeight.bold,
@@ -171,6 +177,29 @@ class _AccesoPantallaState extends State<AccesoPantalla> {
                                 ),
                               ),
                             ),
+                            if (widget.registrar != null)
+                              TextButton(
+                                onPressed: _enviando
+                                    ? null
+                                    : () => setState(() {
+                                        _registro = !_registro;
+                                        _error = null;
+                                        _contrasenaController.clear();
+                                        _formKey.currentState?.reset();
+                                      }),
+                                child: Text(
+                                  _registro
+                                      ? 'Ya tengo cuenta'
+                                      : 'Crear una cuenta',
+                                ),
+                              ),
+                            if (_registro)
+                              const Padding(
+                                padding: EdgeInsets.only(bottom: 12),
+                                child: Text(
+                                  'Tu cuenta se creará como Comprador. Los roles de propietario y agente requieren autorización del equipo.',
+                                ),
+                              ),
                             if (_error != null)
                               Padding(
                                 padding: const EdgeInsets.only(top: 12),

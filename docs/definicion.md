@@ -115,9 +115,9 @@ en oportunidades de venta inmobiliaria.
 ### 4.1 Inicio de sesión y autorización
 
 El acceso usa correo y contraseña. En el esqueleto navegable se selecciona un
-rol demostrativo para comprobar los recorridos. Cuando se integre Firebase, el
-rol estará asociado con la cuenta y la sesión permanecerá activa hasta que el
-usuario la cierre.
+rol demostrativo para comprobar los recorridos. En el acceso real, el rol se obtiene del perfil de la cuenta y la sesión
+permanece activa hasta que el usuario la cierre. El registro público crea un
+perfil Comprador; Propietario y Agente requieren asignación administrativa.
 
 La interfaz mostrará las opciones correspondientes al rol. Ocultar una opción
 no reemplaza la seguridad: las operaciones sobre datos también deberán ser
@@ -458,7 +458,8 @@ Firestore está creado en `us-east1` con reglas de perfil propio desplegadas;
 el proveedor de correo y las tres cuentas de prueba se verificaron por API.
 El usuario confirmó en navegador el ingreso, la sesión al recargar y el cierre
 para los tres roles; la prueba Android sigue pendiente. El catálogo y las
-oportunidades continúan en memoria. El registro, la persistencia completa, SQLite y
+oportunidades continúan en memoria. El registro de nuevas cuentas Comprador está conectado y pendiente de prueba
+manual del formulario; la persistencia completa, SQLite y
 los demás requisitos finales siguen pendientes; esta versión no declara el
 entregable final terminado.
 

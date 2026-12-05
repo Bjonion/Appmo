@@ -121,7 +121,8 @@ La organización vigente y el alcance de esta primera migración están en
 `inmoconecta-714c1`; Android y Web están vinculados y Firebase se inicializa al
 arrancar. El acceso está conectado a Authentication y al perfil de Firestore;
 Firestore está creado en `us-east1` con reglas de perfil propio desplegadas.
-Correo y contraseña están habilitados, con tres cuentas de prueba verificadas
+Correo y contraseña están habilitados y el formulario permite registrar cuentas
+Comprador con su perfil inicial. Hay tres cuentas de prueba verificadas
 por API. El usuario confirmó ingreso, sesión al recargar y cierre de sesión en
 navegador para los tres roles. La prueba Android sigue pendiente. Propiedades y oportunidades
 siguen en memoria.

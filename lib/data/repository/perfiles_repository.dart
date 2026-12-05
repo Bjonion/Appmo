@@ -6,6 +6,9 @@ class PerfilesRepository {
   PerfilesRepository(this._service);
   final PerfilesService _service;
 
+  Future<void> crearCompradorSiFalta(String uid, String correo) =>
+      _service.crearCompradorSiFalta(uid, correo);
+
   Future<PerfilUsuario> consultar(String uid) async {
     final datos = await _service.consultar(uid);
     final rol = datos?['rol'];

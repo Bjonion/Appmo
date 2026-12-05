@@ -147,10 +147,36 @@ una prueba visual automatizada. Esto confirma el recorrido indicado en Web,
 sin extender el resultado a Android, al reinicio completo del navegador ni a
 otros recorridos. La prueba en dispositivo Android continúa pendiente.
 
-`firestore.rules` permite obtener el perfil propio y deniega escrituras y otras
-colecciones. No son todavía las reglas finales de propiedades y oportunidades.
-El formulario de registro y el provisionamiento de perfiles para usuarios nuevos
-siguen pendientes; este paso solo preparó las tres cuentas académicas.
+### Registro desde la aplicación
+
+El formulario permite alternar entre ingresar y crear una cuenta con correo y
+contraseña. Las cuentas nuevas reciben únicamente el rol Comprador. Propietario
+y Agente se asignan desde un entorno administrativo, no desde el cliente.
+
+Al resolver una sesión, una transacción crea el perfil solo si no existe;
+preserva cualquier rol existente. Si Authentication crea la cuenta pero falla
+Firestore, la pantalla permite reintentar o salir e ingresar con esa misma
+cuenta. No se duplica el usuario ni se sobrescribe un perfil existente.
+
+Las reglas permiten crear únicamente `usuarios/{uid}` propio con los campos
+`id`, `correo`, `rol` y `fechaCreacion`; verifican UID, correo del token, rol
+Comprador y fecha del servidor. Siguen denegadas las actualizaciones, el borrado,
+los listados y el acceso a otras colecciones. No son las reglas finales para
+propiedades y oportunidades.
+
+El registro no envía un correo de verificación ni recupera contraseñas todavía.
+El usuario confirmó la prueba manual del nuevo formulario en Web: registro,
+ingreso como Comprador, cierre de sesión e ingreso posterior correctos. Las
+pruebas automatizadas cubren error sin pérdida de campos, envío único y
+recuperación del perfil después de un fallo.
+
+Validación del paso: análisis sin incidencias, 27 pruebas aprobadas y compilación
+Web correcta. Una cuenta sintética adicional se registró por REST y creó su
+perfil Comprador usando las reglas desplegadas. Se denegaron los intentos de
+crear roles Agente y Propietario, perfil ajeno y campos extra. Se repitió con
+éxito el script de los tres roles existentes. La cuenta adicional queda
+identificada en `.env.registro-prueba.json`, privado y excluido de Git; no se
+eliminó. Estas comprobaciones no sustituyen la prueba manual del formulario.
 
 ## Referencias
 
@@ -158,3 +184,6 @@ siguen pendientes; este paso solo preparó las tres cuentas académicas.
 - [Referencia de Firebase CLI](https://firebase.google.com/docs/cli).
 - [Authentication con correo y contraseña](https://firebase.google.com/docs/auth/flutter/password-auth).
 - [Ubicaciones de Firestore](https://firebase.google.com/docs/firestore/locations).
+
+Validación manual del registro confirmada por el usuario el 5 de diciembre de
+2026. No se operó el navegador desde el asistente.
