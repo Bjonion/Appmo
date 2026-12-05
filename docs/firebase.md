@@ -82,19 +82,61 @@ firebase firestore:databases:get '(default)' --project inmoconecta-714c1 --non-i
 firebase deploy --only firestore:rules --project inmoconecta-714c1 --non-interactive
 ```
 
-### Requisitos restantes para la prueba real
+### Authentication y cuentas de prueba
 
-1. Verificar/habilitar correo y contraseña en Authentication.
-2. Crear cuentas de prueba y sus documentos `usuarios/{uid}` desde un entorno
-   administrativo confiable. No permitir que el cliente se asigne `Agente`.
-3. Probar lectura del perfil propio, denegación de perfiles ajenos y escrituras.
-4. Ejecutar pruebas reales de acceso, restauración y cierre de sesión.
+El 5 de diciembre de 2026 se habilitó correo y contraseña con la CLI oficial:
 
-`firestore.rules` está desplegado para esta etapa: permite obtener el
-perfil propio y deniega escrituras y otras colecciones. No son todavía las
-reglas finales para propiedades y oportunidades. El registro de cuentas y el
-provisionamiento de perfiles se implementarán en el siguiente paso; el método
-de registro del repositorio aún no tiene un formulario conectado.
+```sh
+firebase deploy --only auth --project inmoconecta-714c1 --non-interactive
+```
+
+`firebase.json` declara `auth.providers.emailPassword: true`. Se verificaron
+`signIn.email.enabled` y `passwordRequired` en la configuración remota. No se
+habilitaron otros proveedores ni se solicitó cambiar el plan de facturación.
+
+Se crearon estas cuentas sintéticas, sin enviar mensajes ni verificar correos:
+
+| Rol | Correo de prueba |
+|---|---|
+| Comprador | inmoconecta.prueba.comprador@example.com |
+| Propietario | inmoconecta.prueba.propietario@example.com |
+| Agente | inmoconecta.prueba.agente@example.com |
+
+Cada UID tiene un documento `usuarios/{uid}` con `id`, `nombre`, `correo`,
+`rol`, `fechaCreacion` y `esPrueba: true`. Los perfiles se crearon con la sesión
+administrativa de Firebase CLI; nunca concediendo escritura de roles al cliente.
+
+Las contraseñas aleatorias y los UID están exclusivamente en el archivo local
+`.env.cuentas-prueba.json`, excluido de Git y con permisos de propietario `600`.
+La app no carga ese archivo. Consultarlo localmente para ingresar desde la app;
+no incluirlo en commits, capturas ni materiales de exposición. Julián necesitará
+recibir las credenciales por un canal privado del equipo para probar en su equipo.
+
+### Evidencia remota y límites
+
+El script reproducible utiliza Node.js 22 y las cuentas ya preparadas:
+
+```sh
+node scripts/verificar_acceso_remoto.mjs
+```
+
+Resultado: los tres roles ingresaron, leyeron su propio perfil y renovaron el
+token. Para cada uno se rechazaron con HTTP 403 el perfil ajeno, el listado de
+usuarios y la escritura del perfil propio. La escritura probada intenta el
+mismo rol existente, sin conceder permisos adicionales. También se rechazaron
+una contraseña incorrecta y una lectura anónima. El script no imprime ni guarda
+tokens y no crea cuentas; requiere la configuración local de Android y el
+archivo privado de cuentas. No ejecutarlo como prueba sin conexión.
+
+Estas comprobaciones por REST no sustituyen la prueba visual de Flutter en un
+dispositivo: siguen pendientes el ingreso, reinicio con sesión persistida y
+cierre de sesión desde la interfaz. Las 25 pruebas locales del paso previo
+cubren el flujo con servicios simulados, no con el SDK contra el servidor.
+
+`firestore.rules` permite obtener el perfil propio y deniega escrituras y otras
+colecciones. No son todavía las reglas finales de propiedades y oportunidades.
+El formulario de registro y el provisionamiento de perfiles para usuarios nuevos
+siguen pendientes; este paso solo preparó las tres cuentas académicas.
 
 ## Referencias
 

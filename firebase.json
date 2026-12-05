@@ -22,5 +22,10 @@
   "firestore": {
     "database": "(default)",
     "rules": "firestore.rules"
+  },
+  "auth": {
+    "providers": {
+      "emailPassword": true
+    }
   }
 }

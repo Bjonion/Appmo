@@ -455,7 +455,8 @@ posterior se vincularon Android y Web y se agregó `firebase_core` 5.2.0 para
 inicializar Firebase al arrancar; véase `docs/firebase.md`.
 La conexión local de acceso consulta Authentication y el perfil en Firestore;
 Firestore está creado en `us-east1` con reglas de perfil propio desplegadas;
-la validación con cuentas reales sigue pendiente. El catálogo y las
+el proveedor de correo y las tres cuentas de prueba se verificaron por API.
+Falta la validación del flujo visual en dispositivo. El catálogo y las
 oportunidades continúan en memoria. El registro, la persistencia completa, SQLite y
 los demás requisitos finales siguen pendientes; esta versión no declara el
 entregable final terminado.
