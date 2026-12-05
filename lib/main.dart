@@ -1,3 +1,6 @@
+import 'data/service/local/catalogo_sqlite_service.dart';
+import 'data/service/local/sqlite/factory.dart';
+import 'data/service/propiedades_cache_service.dart';
 import 'data/repository/preferencias_catalogo_repository.dart';
 import 'data/service/local/preferencias_local_service.dart';
 import 'data/repository/oportunidades_repository.dart';
@@ -23,6 +26,7 @@ import 'package:appflutter/ui/acceso/widgets/acceso_pantalla.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  final cacheCatalogo = CatalogoSqliteService(sqliteFactory);
   final sesion = SesionViewModel(
     AutenticacionRepository(
       FirebaseAutenticacionService(FirebaseAuth.instance),
@@ -39,7 +43,10 @@ Future<void> main() async {
           FirestoreOportunidadesService(FirebaseFirestore.instance, uid),
         ),
         propiedades: (uid) => PropiedadesRepository(
-          FirestorePropiedadesService(FirebaseFirestore.instance, uid),
+          PropiedadesCacheService(
+            FirestorePropiedadesService(FirebaseFirestore.instance, uid),
+            cacheCatalogo, uid,
+          ),
         ),
       ),
     ),

@@ -177,3 +177,12 @@ El alcance inicial de doce pantallas se redujo a un MVP de seis pantallas para
 este proyecto. Se conservaron el login y los roles, el flujo de lista a detalle,
 los formularios de propiedad y oportunidad y el cálculo de comisiones. Las
 funciones aplazadas se registran en `docs/definicion.md`.
+
+### Catálogo local con SQLite — validado
+
+La rama `codex/julian-sqlite-sin-conexion` añade una copia del catálogo por
+cuenta. Con la sesión ya abierta, permite consultar y filtrar esa copia al
+perder conexión, muestra su fecha y bloquea publicación y oportunidades.
+Al reconectar, Actualizar catálogo recupera los datos remotos.
+El arranque completamente offline y la copia de oportunidades siguen pendientes.
+Detalles y prueba manual en [docs/firebase.md](docs/firebase.md).

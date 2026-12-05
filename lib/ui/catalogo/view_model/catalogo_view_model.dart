@@ -1,3 +1,4 @@
+import '../../../data/service/propiedades_cache_service.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../../domain/models/propiedad.dart';
@@ -13,6 +14,9 @@ class CatalogoViewModel extends ChangeNotifier {
   final PropiedadesRepository _repository;
   List<Propiedad> _propiedades = [];
   List<Propiedad> _resultados = [];
+  bool get desdeCache => _repository.desdeCache;
+  String? get avisoLocal => _repository.avisoLocal;
+  bool get puedeEscribir => !cargando && error == null && !desdeCache;
   bool cargando = false;
   String? error;
   bool _cerrado = false;
@@ -44,9 +48,11 @@ class CatalogoViewModel extends ChangeNotifier {
       if (_cerrado) return;
       _propiedades = datos;
       _filtrar();
-    } catch (_) {
+    } catch (fallo) {
       if (_cerrado) return;
-      error = 'No se pudo cargar el catálogo. Revisa tu conexión y reintenta.';
+      _propiedades = [];
+      _resultados = [];
+      error = fallo is SinCopiaCatalogo ? 'Sin conexión y sin copia local. Conéctate para cargar el catálogo.' : 'No se pudo cargar el catálogo. Revisa tu conexión y reintenta.';
     } finally {
       if (!_cerrado) {
         cargando = false;

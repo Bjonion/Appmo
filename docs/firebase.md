@@ -299,3 +299,47 @@ El usuario confirmó la validación manual en Web el 5 de diciembre de 2026:
 los filtros se conservan al recargar y volver a ingresar, y cada cuenta
 mantiene su propia selección. Para
 esta prueba usar siempre la misma dirección local.
+
+## SQLite: catálogo con sesión abierta (Julián, validado)
+
+Las preferencias aprobadas quedaron en `d6c77c3`, con autoría de Andrés.
+Este bloque se desarrolla en `codex/julian-sqlite-sin-conexion`.
+
+`CatalogoSqliteService` guarda una instantánea del catálogo y su fecha por UID.
+`PropiedadesCacheService` consulta primero Firestore y actualiza esa copia.
+Ante un error de red o diez segundos sin respuesta utiliza SQLite; distingue
+una copia vacía de una copia inexistente. Un rechazo de permisos no permite
+usar la copia y trata de eliminarla. No guarda contraseñas ni tokens.
+Un fallo al actualizar SQLite no convierte una publicación remota exitosa
+en un error: se informa que la copia local no se pudo actualizar.
+
+El catálogo informa la fecha de la copia y bloquea Publicar propiedad y
+Oportunidades mientras la muestra. Los filtros y el detalle siguen disponibles.
+Actualizar catálogo vuelve a intentar Firestore y habilita las acciones cuando
+recupera datos remotos. No hay sincronización ni cola de publicaciones offline.
+
+En Android se usa sqflite; en Web, SQLite WASM con IndexedDB. Los recursos
+`web/sqlite3.wasm` y `web/sqflite_sw.js` se generan con
+`dart run sqflite_common_ffi_web:setup`. Deben servirse junto con la aplicación.
+El almacenamiento Web pertenece al origen y perfil del navegador; borrar los
+datos del sitio elimina las copias. La caché es local, no una copia de seguridad.
+
+**Límite de este incremento:** la sesión debe haberse abierto con conexión.
+El arranque/recarga completamente offline y las oportunidades en SQLite aún
+están pendientes; el perfil de Firebase sigue requiriendo conexión al entrar.
+
+Prueba manual realizada:
+1. Ingresar como Propietario o Agente con internet y cargar el catálogo.
+2. Sin recargar la pestaña, desconectar internet y pulsar Actualizar catálogo.
+3. Esperar hasta diez segundos: revisar el aviso, abrir un detalle y filtrar.
+4. Confirmar que Publicar propiedad y Oportunidades están deshabilitados.
+5. Reconectar internet y actualizar: el aviso debe desaparecer y las acciones
+   habilitarse. Una publicación confirmada también actualiza la copia local.
+
+Validación automática: análisis sin incidencias y 45 pruebas aprobadas,
+incluidas aislamiento SQLite por cuenta, copia vacía, falta de copia,
+bloqueo de escritura, recuperación y rechazo de permisos.
+
+El usuario confirmó la prueba manual: la copia permite filtrar, bloquea las
+acciones y recupera el funcionamiento al reconectar. Commit autorizado con
+los datos de Julián.

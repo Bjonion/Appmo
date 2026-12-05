@@ -160,6 +160,11 @@ class _CatalogoPantallaState extends State<CatalogoPantalla> {
           ),
           const SizedBox(height: 14),
           _construirFiltros(),
+          if (_viewModel.avisoLocal != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Text(_viewModel.avisoLocal!, semanticsLabel: _viewModel.avisoLocal),
+            ),
           if (_viewModel.avisoPreferencias != null)
             Padding(
               padding: const EdgeInsets.only(top: 8),
@@ -281,13 +286,13 @@ class _CatalogoPantallaState extends State<CatalogoPantalla> {
       runSpacing: 12,
       children: [
         OutlinedButton.icon(
-          onPressed: _abrirFormularioPropiedad,
+          onPressed: _viewModel.puedeEscribir ? _abrirFormularioPropiedad : null,
           icon: const Icon(Icons.add_home_outlined),
           label: const Text('Publicar propiedad'),
         ),
         if (widget.rol == 'Agente')
           OutlinedButton.icon(
-            onPressed: _propiedades.isEmpty ? null : _abrirOportunidades,
+            onPressed: !_viewModel.puedeEscribir || _propiedades.isEmpty ? null : _abrirOportunidades,
             icon: const Icon(Icons.bar_chart_outlined),
             label: const Text('Oportunidades'),
           ),
