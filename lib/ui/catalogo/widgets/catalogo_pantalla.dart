@@ -1,3 +1,4 @@
+import '../../../data/repository/tasa_cambio_repository.dart';
 import '../../../data/repository/preferencias_catalogo_repository.dart';
 import '../../../data/repository/oportunidades_repository.dart';
 import '../../../data/repository/propiedades_repository.dart';
@@ -200,7 +201,7 @@ class _CatalogoPantallaState extends State<CatalogoPantalla> {
                       context,
                       MaterialPageRoute<void>(
                         builder: (context) =>
-                            DetallePropiedadPantalla(propiedad: propiedad),
+                            DetallePropiedadPantalla(propiedad: propiedad, tasaRepository: widget.repository == null ? null : TasaCambioRepository.compartida),
                       ),
                     );
                   },

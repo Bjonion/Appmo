@@ -4,8 +4,8 @@
 |---|---|
 | Integrantes | Andrés y Julián |
 | Curso y grupo | Programación Móvil (IF2004), grupo 601 |
-| Versión | 2.1, 5 de diciembre de 2026 |
-| Estado | Transición al entregable final: estructura por capas, datos demostrativos |
+| Versión | 2.2, 5 de diciembre de 2026 |
+| Estado | Entregable final en desarrollo; API de conversión implementada, consolidación documental pendiente |
 
 ## Tabla de contenido
 
@@ -541,6 +541,23 @@ en `codex/refactor-estructura-mvvm`. La asignación de autoría y los commits se
 revisan con el equipo; no se declaran nuevos aportes respaldados por Git hasta
 que existan las evidencias correspondientes.
 
+### 14.6 Referencia de precio mediante API REST
+
+P-03 añade una tarjeta secundaria con el equivalente aproximado en USD del
+precio en COP, sin modificar el precio del inmueble ni las comisiones.
+`TasaCambioService` hace GET a `https://open.er-api.com/v6/latest/USD`;
+`TasaCambio.desdeJson` valida el resultado, la base USD, la tasa COP positiva
+y la fecha. La conversión divide el precio en pesos entre los COP por dólar.
+`TasaCambioRepository` comparte consultas simultáneas y reutiliza la respuesta
+en memoria durante 24 horas. El widget `ReferenciaDolares` presenta carga,
+resultado o indisponibilidad con reintento manual. Tiempo máximo: ocho segundos.
+No se envían datos de usuarios ni de inmuebles al proveedor, ni se requiere clave.
+Se muestra la atribución enlazada. No es TRM oficial ni cotización de compraventa.
+Sin red se usa la tasa aún vigente en memoria o se muestra el aviso, conservando
+el resto del detalle. La tasa no se persiste entre aperturas de la aplicación.
+Implementación de Andrés; prueba manual de la tarjeta pendiente. Análisis sin
+incidencias, 64 pruebas aprobadas, compilación Web y respuesta real verificados.
+
 ## Historial de cambios
 
 | Versión | Fecha | Cambio | Responsable |
@@ -557,6 +574,8 @@ que existan las evidencias correspondientes.
 | 1.9 | 26 de septiembre de 2026 | Se aprobó y documentó el mockup de P-06 Registro y cálculo de oportunidad. | Julián |
 | 2.0 | 26 de septiembre de 2026 | Se registró la integración del prototipo navegable y se añadieron la presentación, los recursos de marca y las guías de preparación para la sustentación. | Andrés y Julián |
 | 2.1 | 5 de diciembre de 2026 | Reorganización aprobada en dominio, datos y UI con ViewModels para preparar la entrega final, conservando diseño y funcionamiento. Firebase identificado pero pendiente de integración. | Preparación asistida por Codex; revisión del equipo pendiente |
+
+| 2.2 | 5 de diciembre de 2026 | Se documentó la referencia USD mediante API REST en P-03 (sección 14.6). La consolidación del resto de requisitos de la entrega final sigue pendiente. | Andrés, con apoyo de Codex |
 
 ## Referencias
 

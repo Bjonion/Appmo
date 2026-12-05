@@ -1,10 +1,13 @@
+import '../../../../data/repository/tasa_cambio_repository.dart';
+import 'referencia_dolares.dart';
 import 'package:flutter/material.dart';
 import 'package:appflutter/domain/models/propiedad.dart';
 
 class DetallePropiedadPantalla extends StatelessWidget {
-  const DetallePropiedadPantalla({super.key, required this.propiedad});
+  const DetallePropiedadPantalla({super.key, required this.propiedad, this.tasaRepository});
 
   final Propiedad propiedad;
+  final TasaCambioRepository? tasaRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -74,6 +77,11 @@ class DetallePropiedadPantalla extends StatelessWidget {
               fontWeight: FontWeight.bold,
             ),
           ),
+          if (tasaRepository != null)
+            ReferenciaDolares(
+              precioPesos: int.parse(propiedad.precio.replaceAll(RegExp(r'\D'), '')),
+              repository: tasaRepository!,
+            ),
           const SizedBox(height: 20),
           Row(
             children: [

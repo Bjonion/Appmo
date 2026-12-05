@@ -204,3 +204,11 @@ remoto antes de volver a permitir escrituras. Sin sesión previa o sin copia
 válida, se requiere conexión. No se guardan contraseñas ni tokens propios.
 En Web esto requiere que el navegador pueda cargar los recursos de la app;
 no se ha implementado instalación PWA ni un nuevo service worker de la app.
+
+### API REST: referencia en dólares
+
+P-03 conserva el precio principal en COP y añade un equivalente orientativo en
+USD, tasa y fecha. Usa [ExchangeRate-API](https://www.exchangerate-api.com/docs/free)
+sin clave. Incluye carga, error, reintento manual y enlace de atribución.
+La tasa se reutiliza en memoria durante 24 horas; no altera precios ni comisiones.
+Sin red y sin tasa en memoria, el detalle sigue disponible con un aviso.
