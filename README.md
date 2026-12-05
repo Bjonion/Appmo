@@ -118,7 +118,9 @@ estarán disponibles únicamente para agentes.
 
 La organización vigente y el alcance de esta primera migración están en
 [`docs/estructura.md`](docs/estructura.md). El proyecto Firebase comunicado es
-`inmoconecta-714c1`; todavía no está conectado. Los datos siguen en memoria.
+`inmoconecta-714c1`; Android y Web están vinculados y Firebase se inicializa al
+arrancar. El acceso sigue siendo demostrativo y los datos siguen en memoria.
+La configuración local necesaria se documenta en [`docs/firebase.md`](docs/firebase.md).
 
 La definición del MVP se almacenará en
 [`docs/definicion.md`](docs/definicion.md). Allí estarán los requerimientos, las

@@ -450,8 +450,10 @@ la reorganización por capas tomando únicamente la organización del proyecto
 `mvvm_flutter.zip` como referencia. Se mantienen los widgets visuales, los datos
 demostrativos y la navegación. No se agregan dependencias en esta etapa.
 
-Proyecto Firebase comunicado por el equipo: `inmoconecta-714c1`. Todavía no se
-inicializa ni se accede a servicios remotos. Autenticación, Firestore, SQLite y
+Proyecto Firebase comunicado por el equipo: `inmoconecta-714c1`. En el paso
+posterior se vincularon Android y Web y se agregó `firebase_core` 5.2.0 para
+inicializar Firebase al arrancar; véase `docs/firebase.md`.
+No se guardan ni consultan datos remotos. Autenticación, Firestore, SQLite y
 los demás requisitos finales siguen pendientes; esta versión no declara el
 entregable final terminado.
 
