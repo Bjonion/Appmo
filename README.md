@@ -182,9 +182,9 @@ funciones aplazadas se registran en `docs/definicion.md`.
 
 La rama `codex/julian-sqlite-sin-conexion` añade una copia del catálogo por
 cuenta. Con la sesión ya abierta, permite consultar y filtrar esa copia al
-perder conexión, muestra su fecha y bloquea publicación y oportunidades.
+perder conexión, muestra su fecha y bloquea las escrituras.
 Al reconectar, Actualizar catálogo recupera los datos remotos.
-El arranque completamente offline sigue pendiente. La copia de oportunidades
+La recuperación de sesión sin conexión está validada manualmente. La copia de oportunidades
 está validada manualmente (ver el bloque siguiente).
 Detalles y prueba manual en [docs/firebase.md](docs/firebase.md).
 
@@ -194,3 +194,13 @@ El agente puede consultar su última lista de oportunidades y el reparto de
 comisión sin conexión. Nueva oportunidad y edición se bloquean mientras se
 muestra la copia local. Actualizar oportunidades recupera los datos remotos.
 Este bloque fue probado y aprobado por el usuario para el commit de Julián.
+
+### Recuperación de sesión sin conexión — validado (Andrés)
+
+Con una identidad conservada por Firebase y un perfil consultado previamente,
+la aplicación puede recuperar el perfil local y abrir las copias SQLite en
+modo de solo consulta. **Verificar sesión con internet** comprueba el perfil
+remoto antes de volver a permitir escrituras. Sin sesión previa o sin copia
+válida, se requiere conexión. No se guardan contraseñas ni tokens propios.
+En Web esto requiere que el navegador pueda cargar los recursos de la app;
+no se ha implementado instalación PWA ni un nuevo service worker de la app.

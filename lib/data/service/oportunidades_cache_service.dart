@@ -20,11 +20,13 @@ class OportunidadesCacheService
     this.local,
     this.uid, {
     this.espera = const Duration(seconds: 10),
+    this.soloLectura = false,
   });
   final OportunidadesService remoto;
   final OportunidadesSqliteService local;
   final String uid;
   final Duration espera;
+  final bool soloLectura;
   List<Oportunidad>? _ultima;
   @override
   bool desdeCache = false;
@@ -45,6 +47,7 @@ class OportunidadesCacheService
     avisoLocal = null;
     List<Oportunidad> datos;
     try {
+      if (soloLectura) throw TimeoutException('Perfil pendiente de verificación');
       datos = await remoto.consultar().timeout(espera);
     } catch (error) {
       if (!_errorRed(error)) {
@@ -87,7 +90,7 @@ class OportunidadesCacheService
 
   @override
   Future<void> guardar(Oportunidad propiedad, {Oportunidad? anterior}) async {
-    if (desdeCache) {
+    if (soloLectura || desdeCache) {
       throw StateError(
         'Conéctate y actualiza las oportunidades antes de guardar.',
       );

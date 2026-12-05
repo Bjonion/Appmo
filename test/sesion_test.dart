@@ -68,7 +68,7 @@ void main() {
 
   test('Registro recupera perfil fallido sin crear otra identidad', () async {
     perfiles.fallaCreacion = true;
-    perfiles.respuesta = (_) async => {'rol': 'Comprador'};
+    perfiles.respuesta = (_) async => perfiles.intentos < 2 ? null : {'rol': 'Comprador'};
     await sesion.registrar('nuevo@example.com', 'correcta');
     await Future<void>.delayed(Duration.zero);
     expect(sesion.usuario?.id, 'uid');

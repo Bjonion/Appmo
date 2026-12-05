@@ -20,11 +20,13 @@ class PropiedadesCacheService
     this.local,
     this.uid, {
     this.espera = const Duration(seconds: 10),
+    this.soloLectura = false,
   });
   final PropiedadesService remoto;
   final CatalogoSqliteService local;
   final String uid;
   final Duration espera;
+  final bool soloLectura;
   List<Propiedad>? _ultima;
   @override
   bool desdeCache = false;
@@ -45,6 +47,7 @@ class PropiedadesCacheService
     avisoLocal = null;
     List<Propiedad> datos;
     try {
+      if (soloLectura) throw TimeoutException('Perfil pendiente de verificación');
       datos = await remoto.consultar().timeout(espera);
     } catch (error) {
       if (!_errorRed(error)) {
@@ -87,7 +90,7 @@ class PropiedadesCacheService
 
   @override
   Future<void> agregar(Propiedad propiedad) async {
-    if (desdeCache) {
+    if (soloLectura || desdeCache) {
       throw StateError('Conéctate y actualiza el catálogo antes de publicar.');
     }
     await remoto.agregar(propiedad);

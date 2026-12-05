@@ -40,11 +40,7 @@ class SesionViewModel extends ChangeNotifier {
     notifyListeners();
     if (nuevo == null) return;
     try {
-      if (nuevo.correo != null) {
-        await perfiles.crearCompradorSiFalta(nuevo.id, nuevo.correo!);
-        if (_cerrado || revision != _revision) return;
-      }
-      final resultado = await perfiles.consultar(nuevo.id);
+      final resultado = await perfiles.resolver(nuevo.id, nuevo.correo);
       if (_cerrado || revision != _revision) return;
       perfil = resultado;
     } catch (e) {

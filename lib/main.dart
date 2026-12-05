@@ -1,3 +1,4 @@
+import 'data/service/local/perfil_sqlite_service.dart';
 import 'data/service/local/oportunidades_sqlite_service.dart';
 import 'data/service/oportunidades_cache_service.dart';
 import 'data/service/local/catalogo_sqlite_service.dart';
@@ -34,7 +35,7 @@ Future<void> main() async {
     AutenticacionRepository(
       FirebaseAutenticacionService(FirebaseAuth.instance),
     ),
-    PerfilesRepository(FirestorePerfilesService(FirebaseFirestore.instance)),
+    PerfilesRepository(FirestorePerfilesService(FirebaseFirestore.instance), local: PerfilSqliteService(sqliteFactory)),
   );
   runApp(
     MainApp(
@@ -43,12 +44,12 @@ Future<void> main() async {
         preferencias: (uid) =>
             PreferenciasCatalogoRepository(PreferenciasLocalService(), uid),
         oportunidades: (uid) => OportunidadesRepository(
-          OportunidadesCacheService(FirestoreOportunidadesService(FirebaseFirestore.instance, uid), cacheOportunidades, uid),
+          OportunidadesCacheService(FirestoreOportunidadesService(FirebaseFirestore.instance, uid), cacheOportunidades, uid, soloLectura: sesion.perfil?.soloLectura ?? true),
         ),
         propiedades: (uid) => PropiedadesRepository(
           PropiedadesCacheService(
             FirestorePropiedadesService(FirebaseFirestore.instance, uid),
-            cacheCatalogo, uid,
+            cacheCatalogo, uid, soloLectura: sesion.perfil?.soloLectura ?? true,
           ),
         ),
       ),

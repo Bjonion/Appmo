@@ -386,3 +386,61 @@ con internet: el arranque completamente offline sigue pendiente.
 El usuario confirmó que las oportunidades offline conservan el reparto,
 permiten consultar, bloquean crear/editar y recuperan las acciones al
 reconectar. Commit autorizado con la identidad de Julián.
+
+
+## Recuperación de perfil sin conexión (Andrés, validado)
+
+Las oportunidades aprobadas quedaron en `82b87e8`, con autor y committer
+`Julianlc324 <julilc324@gmail.com>`. El bloque de sesión continúa en
+`codex/andres-sesion-sin-conexion`, validado y autorizado para commit.
+
+`PerfilSqliteService` almacena únicamente UID y rol en una base separada.
+No conserva correo, contraseña ni tokens. La identidad debe proceder del SDK
+de Firebase Authentication; un registro SQLite por sí solo no abre la sesión.
+`PerfilesRepository.resolver` consulta primero el servidor (máximo diez segundos
+para la lectura). Si el perfil no existe y hay correo autenticado, recupera la
+creación del perfil Comprador mediante la transacción existente. Ya no intenta
+una transacción de creación en cada ingreso de un usuario con perfil válido.
+
+Solo ante errores de red se admite una copia válida con el mismo UID, marcada
+`soloLectura`. No se usa la copia frente a permisos rechazados, identidad no
+autorizada o rol inválido; se intenta eliminarla. Si no existe una copia válida,
+se informa que se necesita conexión. Una falla al guardar la copia no bloquea
+una sesión validada en servidor y se muestra un aviso.
+
+Mientras el perfil sea local, catálogo y oportunidades leen exclusivamente
+SQLite y sus servicios rechazan escrituras, incluso si regresa internet. El
+aviso superior permite **Verificar sesión con internet**; al confirmar el perfil
+se reconstruye la navegación usando el rol vigente y las fuentes remotas.
+Cerrar sesión elimina las rutas privadas. Las copias se conservan separadas
+por cuenta para futuras consultas; no se exponen sin identidad restaurada.
+El rol local sirve para presentación, no acredita permisos remotos. Una
+revocación remota no puede conocerse mientras no haya conexión.
+
+Procedimiento de prueba manual en http://127.0.0.1:7362:
+1. Recargar con internet e ingresar como Agente; consultar catálogo y
+   oportunidades para preparar sus copias y el perfil local.
+2. Volver al catálogo, desconectar internet y recargar la pestaña, manteniendo
+   el servidor local en ejecución. Esperar hasta diez segundos para el perfil.
+3. Debe aparecer **Sesión recuperada sin conexión**; consultar catálogo,
+   filtros y oportunidades. Crear/publicar/editar debe estar bloqueado.
+4. Reconectar y actualizar el catálogo: las escrituras continúan bloqueadas
+   hasta pulsar **Verificar sesión con internet**.
+5. Verificar sesión: desaparece el aviso y se recuperan las acciones del rol.
+6. Opcionalmente, cerrar sesión sin conexión: debe volver al formulario y no
+   permitir regresar a pantallas privadas; para ingresar de nuevo se necesita red.
+
+Límite Web: la restauración cubre sesión y datos, no la descarga offline de los
+recursos de Flutter/Firebase desde un hosting. El servidor local debe seguir
+activo y los recursos del SDK deben estar disponibles en el navegador. No se
+ha agregado un service worker PWA. El arranque en dispositivo móvil aún debe
+validarse cuando esté disponible el entorno Android/iOS.
+
+Validación automática del bloque: 60 pruebas aprobadas, análisis sin
+incidencias y compilación Web correcta. Incluye persistencia del perfil al
+reabrir SQLite, aislamiento por UID, rechazo de perfiles inválidos, recuperación
+del registro, cierre de sesión y bloqueo de escrituras con perfil local.
+
+El usuario confirmó la recuperación de sesión sin conexión: permite consultar,
+bloquea las escrituras y habilita las acciones al verificar con internet.
+Autorizó el commit con los datos de Andrés.

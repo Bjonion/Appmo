@@ -73,8 +73,8 @@ class SesionPantalla extends StatelessWidget {
         );
       }
       // Un navegador por identidad elimina todas las rutas privadas al salir.
-      return Navigator(
-        key: ValueKey('${perfil.id}:${perfil.rol}'),
+      final navegador = Navigator(
+        key: ValueKey('${perfil.id}:${perfil.rol}:${perfil.soloLectura}'),
         onGenerateRoute: (_) => MaterialPageRoute<void>(
           builder: (context) => CatalogoPantalla(
             rol: perfil.rol,
@@ -85,6 +85,19 @@ class SesionPantalla extends StatelessWidget {
           ),
         ),
       );
+      if (!perfil.soloLectura && sesion.perfiles.aviso == null) return navegador;
+      return Column(children: [
+        Material(color: const Color(0xFFE2F4F3), child: SafeArea(bottom: false, child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(children: [
+            Text(perfil.soloLectura
+              ? 'Sesión recuperada sin conexión. Solo consulta de copias locales.'
+              : sesion.perfiles.aviso!),
+            TextButton(onPressed: sesion.reintentar, child: const Text('Verificar sesión con internet')),
+          ]),
+        ))),
+        Expanded(child: navegador),
+      ]);
     },
   );
 }
