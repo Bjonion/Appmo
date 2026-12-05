@@ -1,11 +1,28 @@
 # Estructura de InmoConecta
 
-## Etapa actual
+## Reorganización inicial (referencia histórica)
 
 Primera etapa de la entrega final, 5 de diciembre de 2026. Se utiliza la
 organización de `mvvm_flutter.zip` como referencia, conservando la interfaz de
 InmoConecta. No se copian sus servicios Firebase, credenciales, datos de negocio
 ni interfaz. Proyecto Firebase previsto: `inmoconecta-714c1`, aún sin conectar.
+
+## Estado actual de la integración
+
+Authentication y perfiles están conectados a Firebase. `main.dart` inyecta
+`FirestorePropiedadesService` en el catálogo de la sesión real. Los contratos
+de propiedades son asíncronos; el ViewModel mantiene estado de carga, error y
+resultados. El formulario espera la escritura antes de volver al catálogo.
+`PropiedadesMemoriaService` queda disponible para las pruebas del prototipo.
+Las oportunidades todavía emplean su servicio en memoria. SQLite sigue pendiente.
+
+El bloque de acceso de Andrés terminó en `bb5be39`. La persistencia de
+propiedades se prepara en `codex/julian-propiedades-firestore`, basada en ese
+commit y pendiente de revisión; esta rama aún contiene los commits anteriores
+no integrados en main. Los PR deberán respetar ese orden de dependencia.
+
+Las secciones siguientes describen la migración inicial y sus pruebas; para el
+estado remoto vigente consultar `docs/firebase.md`.
 
 ## Responsabilidades
 

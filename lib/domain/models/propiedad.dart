@@ -1,5 +1,6 @@
 class Propiedad {
   const Propiedad({
+    this.id = '',
     required this.titulo,
     required this.ciudad,
     required this.sector,
@@ -12,6 +13,7 @@ class Propiedad {
     required this.responsable,
   });
 
+  final String id;
   final String titulo;
   final String ciudad;
   final String sector;

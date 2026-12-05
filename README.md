@@ -124,8 +124,8 @@ Firestore está creado en `us-east1` con reglas de perfil propio desplegadas.
 Correo y contraseña están habilitados y el formulario permite registrar cuentas
 Comprador con su perfil inicial. Hay tres cuentas de prueba verificadas
 por API. El usuario confirmó ingreso, sesión al recargar y cierre de sesión en
-navegador para los tres roles. La prueba Android sigue pendiente. Propiedades y oportunidades
-siguen en memoria.
+navegador para los tres roles. La prueba Android sigue pendiente. El catálogo y el registro de propiedades
+están conectados a Firestore; las oportunidades continúan en memoria.
 La configuración local necesaria se documenta en [`docs/firebase.md`](docs/firebase.md).
 
 La definición del MVP se almacenará en

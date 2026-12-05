@@ -59,7 +59,7 @@ inválido o inaccesible bloquea el catálogo y permite reintentar o cerrar sesi�
 Las respuestas de una consulta anterior se descartan si la sesión cambia.
 
 Cerrar sesión llama a Firebase y elimina el navegador privado completo. Las
-propiedades y oportunidades todavía son datos demostrativos en memoria.
+oportunidades todavía son demostrativas; la conexión de propiedades se detalla abajo.
 `MainApp` permite inyectar una pantalla inicial para las pruebas históricas;
 el punto de entrada `main` siempre construye la sesión real.
 
@@ -187,3 +187,37 @@ eliminó. Estas comprobaciones no sustituyen la prueba manual del formulario.
 
 Validación manual del registro confirmada por el usuario el 5 de diciembre de
 2026. No se operó el navegador desde el asistente.
+
+## Persistencia de propiedades — rama de Julián
+
+Rama `codex/julian-propiedades-firestore`, basada en `bb5be39`. Pendiente de
+commit y aprobación del equipo. La sesión real recibe un repositorio con
+`FirestorePropiedadesService`; las pruebas históricas usan el servicio en memoria
+mediante el mismo contrato asíncrono.
+
+- Catálogo: consulta `propiedades` desde el servidor, con carga, vacío, error,
+  reintento y botón de actualización. Los filtros siguen siendo ciudad y tipo.
+- Formulario: guarda antes de regresar; ante un fallo mantiene sus campos y
+  permite reintentar. Cada apertura genera un ID estable para esos reintentos.
+- La transacción no encola una publicación sin conexión. Si ya existe el mismo
+  ID con los mismos datos, el reintento no duplica la ficha. No hay caché SQLite.
+- Precio almacenado como `precioPesos` entero y presentado con formato de pesos.
+  El UID real se guarda en `creadoPor`; el texto Responsable no concede permisos.
+- Reglas desplegadas: los tres roles leen; Propietario y Agente crean únicamente
+  con su propio UID, campos permitidos y valores válidos. Actualizar y borrar
+  continúan bloqueados, porque no hay un flujo de edición/eliminación aprobado.
+- Se mantienen los iconos y la selección simulada de imagen; no se suben fotos.
+- Las oportunidades siguen en memoria y no se pueden abrir sin propiedades.
+
+El script `node scripts/verificar_propiedades_remotas.mjs` creó dos fichas
+sintéticas, `prueba-persistencia-propietario` y `prueba-persistencia-agente`.
+Sus títulos y descripciones aclaran que son pruebas, no ofertas reales. El
+script permite repetir la verificación sin sobrescribir documentos existentes.
+Comprobó creación por ambos roles, lectura por los tres, denegación a Comprador
+para publicar, UID falsificado, precio inválido, campos extra, actualización
+no autorizada y lectura anónima. No se eliminaron las fichas de prueba.
+
+El usuario confirmó el 5 de diciembre de 2026 la prueba manual en Web:
+publicar desde P-04, recargar e ingresar como Comprador conserva la propiedad
+y permite abrir su detalle. El catálogo puede actualizarse con su botón de
+recarga; todavía no escucha cambios de otras sesiones en tiempo real.

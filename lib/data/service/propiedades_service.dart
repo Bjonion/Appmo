@@ -1,7 +1,7 @@
 import 'package:appflutter/domain/models/propiedad.dart';
 
-/// Contrato síncrono de la etapa demostrativa; se adaptará al integrar I/O.
+/// Contrato asíncrono compartido por memoria, nube y futura caché.
 abstract class PropiedadesService {
-  List<Propiedad> consultar();
-  void agregar(Propiedad propiedad);
+  Future<List<Propiedad>> consultar();
+  Future<void> agregar(Propiedad propiedad);
 }

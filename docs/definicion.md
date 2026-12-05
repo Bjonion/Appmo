@@ -457,9 +457,10 @@ La conexión local de acceso consulta Authentication y el perfil en Firestore;
 Firestore está creado en `us-east1` con reglas de perfil propio desplegadas;
 el proveedor de correo y las tres cuentas de prueba se verificaron por API.
 El usuario confirmó en navegador el ingreso, la sesión al recargar y el cierre
-para los tres roles; la prueba Android sigue pendiente. El catálogo y las
-oportunidades continúan en memoria. El registro de nuevas cuentas Comprador está conectado y pendiente de prueba
-manual del formulario; la persistencia completa, SQLite y
+para los tres roles, y el registro de Comprador con posterior reingreso. La
+prueba Android sigue pendiente. El catálogo y el formulario guardan y consultan
+propiedades en Firestore; las oportunidades continúan en memoria. La prueba
+manual de persistencia de propiedades, SQLite y
 los demás requisitos finales siguen pendientes; esta versión no declara el
 entregable final terminado.
 

@@ -37,6 +37,7 @@ class FormularioPropiedadViewModel {
   }
 
   Propiedad crear({
+    String id = '',
     required String titulo,
     required String ciudad,
     required String sector,
@@ -48,6 +49,7 @@ class FormularioPropiedadViewModel {
     required String descripcion,
     required String responsable,
   }) => Propiedad(
+    id: id,
     titulo: titulo.trim(),
     ciudad: ciudad,
     sector: sector.trim(),

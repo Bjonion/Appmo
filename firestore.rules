@@ -2,6 +2,40 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function rolActual() {
+      return get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.rol;
+    }
+    function textoValido(valor, maximo) {
+      return valor is string && valor.size() > 0 && valor.size() <= maximo;
+    }
+    match /propiedades/{id} {
+      allow read: if request.auth != null
+        && rolActual() in ['Comprador', 'Propietario', 'Agente'];
+      allow create: if request.auth != null
+        && rolActual() in ['Propietario', 'Agente']
+        && request.resource.data.keys().hasAll([
+          'titulo', 'ciudad', 'sector', 'tipo', 'precioPesos', 'habitaciones',
+          'banos', 'area', 'descripcion', 'responsable', 'creadoPor'])
+        && request.resource.data.keys().hasOnly([
+          'titulo', 'ciudad', 'sector', 'tipo', 'precioPesos', 'habitaciones',
+          'banos', 'area', 'descripcion', 'responsable', 'creadoPor'])
+        && request.resource.data.creadoPor == request.auth.uid
+        && textoValido(request.resource.data.titulo, 200)
+        && request.resource.data.ciudad in ['Medellín', 'Envigado']
+        && textoValido(request.resource.data.sector, 300)
+        && request.resource.data.tipo in ['Casa', 'Apartamento']
+        && request.resource.data.precioPesos is int
+        && request.resource.data.precioPesos > 0
+        && request.resource.data.precioPesos <= 9000000000000
+        && request.resource.data.habitaciones is int
+        && request.resource.data.habitaciones > 0
+        && request.resource.data.banos is int && request.resource.data.banos > 0
+        && request.resource.data.area is int && request.resource.data.area > 0
+        && textoValido(request.resource.data.descripcion, 5000)
+        && textoValido(request.resource.data.responsable, 200);
+      // La edición y eliminación se definirán cuando exista ese flujo.
+      allow update, delete: if false;
+    }
     match /usuarios/{uid} {
       allow get: if request.auth != null && request.auth.uid == uid;
       allow create: if request.auth != null

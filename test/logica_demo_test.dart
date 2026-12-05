@@ -13,9 +13,9 @@ import 'package:appflutter/ui/core/formato_moneda.dart';
 class FuenteAlternativa implements PropiedadesService {
   final datos = <Propiedad>[DatosDemostracion.propiedades.last];
   @override
-  List<Propiedad> consultar() => List.unmodifiable(datos);
+  Future<List<Propiedad>> consultar() async => List.unmodifiable(datos);
   @override
-  void agregar(Propiedad propiedad) => datos.insert(0, propiedad);
+  Future<void> agregar(Propiedad propiedad) async => datos.insert(0, propiedad);
 }
 
 void main() {
@@ -30,8 +30,9 @@ void main() {
     expect(vm.validarContrasena('123'), 'Usa al menos 6 caracteres');
     expect(vm.validarContrasena('123456'), isNull);
   });
-  test('Los filtros se aplican solo al confirmar y se combinan', () {
+  test('Los filtros se aplican solo al confirmar y se combinan', () async {
     final vm = DependenciasDemo.catalogo();
+    await vm.cargar();
     addTearDown(vm.dispose);
     vm.ciudadSeleccionada = 'Medellín';
     vm.tipoSeleccionado = 'Casa';
@@ -46,30 +47,40 @@ void main() {
     vm.aplicarFiltros();
     expect(vm.resultados, hasLength(2));
   });
-  test('Guardar propiedad mantiene filtros, orden y aviso a la vista', () {
-    final vm = DependenciasDemo.catalogo();
-    addTearDown(vm.dispose);
-    var cambios = 0;
-    vm.addListener(() => cambios++);
-    vm.ciudadSeleccionada = 'Envigado';
-    vm.agregar(DatosDemostracion.propiedades.first);
-    expect(vm.propiedades, hasLength(3));
-    expect(vm.propiedades.first, same(DatosDemostracion.propiedades.first));
-    expect(vm.resultados.single.ciudad, 'Envigado');
-    expect(cambios, 1);
-    expect(() => vm.propiedades.clear(), throwsUnsupportedError);
-  });
-  test('El ciclo de vida de la demo no se transforma en persistencia', () {
-    final a = DependenciasDemo.catalogo();
-    final b = DependenciasDemo.catalogo();
-    addTearDown(a.dispose);
-    addTearDown(b.dispose);
-    a.agregar(DatosDemostracion.propiedades.first);
-    expect(a.propiedades, hasLength(3));
-    expect(b.propiedades, hasLength(2));
-  });
-  test('El catálogo acepta otra fuente sin cambiar el ViewModel', () {
+  test(
+    'Guardar propiedad mantiene filtros, orden y aviso a la vista',
+    () async {
+      final vm = DependenciasDemo.catalogo();
+      await vm.cargar();
+      addTearDown(vm.dispose);
+      var cambios = 0;
+      vm.addListener(() => cambios++);
+      vm.ciudadSeleccionada = 'Envigado';
+      await vm.agregar(DatosDemostracion.propiedades.first);
+      expect(vm.propiedades, hasLength(3));
+      expect(vm.propiedades.first, same(DatosDemostracion.propiedades.first));
+      expect(vm.resultados.single.ciudad, 'Envigado');
+      expect(cambios, 1);
+      expect(() => vm.propiedades.clear(), throwsUnsupportedError);
+    },
+  );
+  test(
+    'El ciclo de vida de la demo no se transforma en persistencia',
+    () async {
+      final a = DependenciasDemo.catalogo();
+      final b = DependenciasDemo.catalogo();
+      await a.cargar();
+      await b.cargar();
+      addTearDown(a.dispose);
+      addTearDown(b.dispose);
+      await a.agregar(DatosDemostracion.propiedades.first);
+      expect(a.propiedades, hasLength(3));
+      expect(b.propiedades, hasLength(2));
+    },
+  );
+  test('El catálogo acepta otra fuente sin cambiar el ViewModel', () async {
     final vm = CatalogoViewModel(PropiedadesRepository(FuenteAlternativa()));
+    await vm.cargar();
     addTearDown(vm.dispose);
     expect(vm.propiedades.single.tipo, 'Casa');
     vm.ciudadSeleccionada = 'Medellín';

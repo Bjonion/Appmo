@@ -8,7 +8,8 @@ class PropiedadesMemoriaService implements PropiedadesService {
     : _datos = List.of(iniciales ?? DatosDemostracion.propiedades);
   final List<Propiedad> _datos;
   @override
-  List<Propiedad> consultar() => List.unmodifiable(_datos);
+  Future<List<Propiedad>> consultar() async => List.unmodifiable(_datos);
   @override
-  void agregar(Propiedad propiedad) => _datos.insert(0, propiedad);
+  Future<void> agregar(Propiedad propiedad) async =>
+      _datos.insert(0, propiedad);
 }

@@ -1,3 +1,5 @@
+import '../../../data/repository/propiedades_repository.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../acceso/widgets/acceso_pantalla.dart';
@@ -5,7 +7,8 @@ import '../../catalogo/widgets/catalogo_pantalla.dart';
 import '../view_model/sesion_view_model.dart';
 
 class SesionPantalla extends StatelessWidget {
-  const SesionPantalla({super.key, required this.sesion});
+  const SesionPantalla({super.key, required this.sesion, this.propiedades});
+  final PropiedadesRepository Function(String uid)? propiedades;
   final SesionViewModel sesion;
 
   Future<void> _salir(BuildContext context) async {
@@ -65,6 +68,7 @@ class SesionPantalla extends StatelessWidget {
         onGenerateRoute: (_) => MaterialPageRoute<void>(
           builder: (context) => CatalogoPantalla(
             rol: perfil.rol,
+            repository: propiedades?.call(perfil.id),
             cerrarSesion: () => _salir(context),
           ),
         ),

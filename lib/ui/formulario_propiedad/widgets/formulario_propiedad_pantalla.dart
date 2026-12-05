@@ -1,10 +1,19 @@
+import 'dart:math';
+
+import '../../../domain/models/propiedad.dart';
 import '../view_model/formulario_propiedad_view_model.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 class FormularioPropiedadPantalla extends StatefulWidget {
-  const FormularioPropiedadPantalla({super.key, required this.rol});
+  const FormularioPropiedadPantalla({
+    super.key,
+    required this.rol,
+    this.guardar,
+  });
+
+  final Future<void> Function(Propiedad)? guardar;
 
   final String rol;
 
@@ -15,6 +24,14 @@ class FormularioPropiedadPantalla extends StatefulWidget {
 
 class _FormularioPropiedadPantallaState
     extends State<FormularioPropiedadPantalla> {
+  final _id = List.generate(
+    20,
+    (_) =>
+        'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'[Random.secure()
+            .nextInt(62)],
+  ).join();
+  bool _guardando = false;
+  String? _errorGuardado;
   final _formKey = GlobalKey<FormState>();
   final _tituloController = TextEditingController();
   final _direccionController = TextEditingController();
@@ -56,7 +73,8 @@ class _FormularioPropiedadPantallaState
     });
   }
 
-  void _guardarPropiedad() {
+  Future<void> _guardarPropiedad() async {
+    if (_guardando) return;
     final formularioValido = _formKey.currentState!.validate();
 
     setState(() {
@@ -68,6 +86,7 @@ class _FormularioPropiedadPantallaState
     }
 
     final propiedad = _viewModel.crear(
+      id: _id,
       titulo: _tituloController.text.trim(),
       ciudad: _ciudadSeleccionada!,
       sector: _direccionController.text.trim(),
@@ -80,7 +99,22 @@ class _FormularioPropiedadPantallaState
       responsable: _responsableController.text.trim(),
     );
 
-    Navigator.pop(context, propiedad);
+    setState(() {
+      _guardando = true;
+      _errorGuardado = null;
+    });
+    try {
+      await widget.guardar?.call(propiedad);
+      if (mounted) Navigator.pop(context, propiedad);
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _errorGuardado = 'No se pudo guardar. Revisa tu conexión y permisos. Tus datos siguen en el formulario.';
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _guardando = false);
+    }
   }
 
   @override
@@ -275,14 +309,28 @@ class _FormularioPropiedadPantallaState
                       width: double.infinity,
                       height: 50,
                       child: FilledButton.icon(
-                        onPressed: _guardarPropiedad,
+                        onPressed: _guardando ? null : _guardarPropiedad,
                         icon: const Icon(Icons.save_outlined),
-                        label: const Text('Guardar propiedad'),
+                        label: Text(
+                          _guardando ? 'Guardando…' : 'Guardar propiedad',
+                        ),
                       ),
                     ),
+                    if (_errorGuardado != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 12),
+                        child: Text(
+                          _errorGuardado!,
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.error,
+                          ),
+                        ),
+                      ),
                     const SizedBox(height: 8),
                     TextButton(
-                      onPressed: () => Navigator.pop(context),
+                      onPressed: _guardando
+                          ? null
+                          : () => Navigator.pop(context),
                       child: const Text('Cancelar'),
                     ),
                   ],

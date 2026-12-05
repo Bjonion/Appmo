@@ -1,3 +1,5 @@
+import '../../../data/repository/propiedades_repository.dart';
+
 import 'package:appflutter/config/dependencias_demo.dart';
 
 import '../view_model/catalogo_view_model.dart';
@@ -9,7 +11,14 @@ import 'package:appflutter/ui/formulario_propiedad/widgets/formulario_propiedad_
 import 'package:appflutter/ui/oportunidades/widgets/oportunidades_pantalla.dart';
 
 class CatalogoPantalla extends StatefulWidget {
-  const CatalogoPantalla({super.key, required this.rol, this.cerrarSesion});
+  const CatalogoPantalla({
+    super.key,
+    required this.rol,
+    this.cerrarSesion,
+    this.repository,
+  });
+
+  final PropiedadesRepository? repository;
 
   final Future<void> Function()? cerrarSesion;
 
@@ -32,7 +41,11 @@ class _CatalogoPantallaState extends State<CatalogoPantalla> {
   @override
   void initState() {
     super.initState();
-    _viewModel = DependenciasDemo.catalogo()..addListener(_actualizar);
+    _viewModel = widget.repository == null
+        ? DependenciasDemo.catalogo()
+        : CatalogoViewModel(widget.repository!);
+    _viewModel.addListener(_actualizar);
+    _viewModel.cargar();
   }
 
   void _actualizar() => setState(() {});
@@ -49,15 +62,16 @@ class _CatalogoPantallaState extends State<CatalogoPantalla> {
     final nuevaPropiedad = await Navigator.push<Propiedad>(
       context,
       MaterialPageRoute<Propiedad>(
-        builder: (context) => FormularioPropiedadPantalla(rol: widget.rol),
+        builder: (context) => FormularioPropiedadPantalla(
+          rol: widget.rol,
+          guardar: _viewModel.agregar,
+        ),
       ),
     );
 
     if (!mounted || nuevaPropiedad == null) {
       return;
     }
-
-    _viewModel.agregar(nuevaPropiedad);
 
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Propiedad guardada correctamente.')),
@@ -95,6 +109,12 @@ class _CatalogoPantallaState extends State<CatalogoPantalla> {
           ],
         ),
         actions: [
+          if (widget.repository != null)
+            IconButton(
+              tooltip: 'Actualizar catálogo',
+              onPressed: _viewModel.cargando ? null : _viewModel.cargar,
+              icon: const Icon(Icons.refresh),
+            ),
           IconButton(
             tooltip: 'Cerrar sesión',
             onPressed: widget.cerrarSesion ?? () => Navigator.pop(context),
@@ -109,7 +129,7 @@ class _CatalogoPantallaState extends State<CatalogoPantalla> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Hola, Andrés',
+                widget.repository == null ? 'Hola, Andrés' : 'Bienvenido',
                 style: Theme.of(context).textTheme.titleLarge
                     ?.copyWith(fontWeight: FontWeight.bold),
               ),
@@ -135,7 +155,19 @@ class _CatalogoPantallaState extends State<CatalogoPantalla> {
             _construirAccionesDelRol(),
           ],
           const SizedBox(height: 20),
-          if (_resultados.isEmpty)
+          if (_viewModel.cargando)
+            const Center(child: CircularProgressIndicator())
+          else if (_viewModel.error != null)
+            Column(
+              children: [
+                Text(_viewModel.error!),
+                TextButton(
+                  onPressed: _viewModel.cargar,
+                  child: const Text('Reintentar'),
+                ),
+              ],
+            )
+          else if (_resultados.isEmpty)
             const _SinResultados()
           else
             ..._resultados.map(
@@ -232,7 +264,7 @@ class _CatalogoPantallaState extends State<CatalogoPantalla> {
         ),
         if (widget.rol == 'Agente')
           OutlinedButton.icon(
-            onPressed: _abrirOportunidades,
+            onPressed: _propiedades.isEmpty ? null : _abrirOportunidades,
             icon: const Icon(Icons.bar_chart_outlined),
             label: const Text('Oportunidades'),
           ),

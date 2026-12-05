@@ -1,3 +1,6 @@
+import 'data/repository/propiedades_repository.dart';
+import 'data/service/remote/firestore_propiedades_service.dart';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
@@ -22,7 +25,16 @@ Future<void> main() async {
     ),
     PerfilesRepository(FirestorePerfilesService(FirebaseFirestore.instance)),
   );
-  runApp(MainApp(inicio: SesionPantalla(sesion: sesion)));
+  runApp(
+    MainApp(
+      inicio: SesionPantalla(
+        sesion: sesion,
+        propiedades: (uid) => PropiedadesRepository(
+          FirestorePropiedadesService(FirebaseFirestore.instance, uid),
+        ),
+      ),
+    ),
+  );
 }
 
 class MainApp extends StatelessWidget {
