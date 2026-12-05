@@ -343,3 +343,46 @@ bloqueo de escritura, recuperación y rechazo de permisos.
 El usuario confirmó la prueba manual: la copia permite filtrar, bloquea las
 acciones y recupera el funcionamiento al reconectar. Commit autorizado con
 los datos de Julián.
+
+
+## Oportunidades en SQLite (Julián, validado)
+
+El catálogo aprobado quedó registrado en `2d9ca32` con autoría de Julián.
+Este bloque continúa en la misma rama. `OportunidadesSqliteService` usa una
+base independiente `inmoconecta_oportunidades.db`, sin modificar la base del
+catálogo, y guarda una instantánea por UID con los inmuebles necesarios para
+reconstruir las oportunidades. No depende de otra consulta remota para mostrar
+la copia. Se conservan participantes, estado, venta, comisión y porcentajes.
+
+`OportunidadesCacheService` consulta Firestore primero, con límite de diez
+segundos para lectura, y usa SQLite únicamente ante fallo de red. La copia
+vacía es distinta de una copia inexistente. Los rechazos de permisos no usan
+la copia y tratan de eliminarla. Una publicación/edición confirmada actualiza
+la copia sin duplicar IDs; un fallo local no presenta el guardado remoto como
+fallido. No se encolan escrituras offline.
+
+Ahora el catálogo permite abrir Oportunidades incluso desde su copia local.
+En la lista offline se bloquea Nueva oportunidad; pulsar una tarjeta abre un
+resumen de solo lectura con venta, comisión, reparto y estado. Al actualizar
+con internet desaparece el aviso y vuelve la edición habitual. Esto sustituye
+el bloqueo completo de navegación a Oportunidades del incremento anterior.
+
+Prueba manual pendiente (misma dirección http://127.0.0.1:7362):
+1. Recargar con internet e ingresar como Agente. Abrir Oportunidades para
+   guardar su copia local.
+2. Desconectar internet sin recargar la pestaña. Actualizar oportunidades y
+   esperar hasta diez segundos. Debe aparecer el aviso con la fecha de copia.
+3. Confirmar que Nueva oportunidad está deshabilitada y que una tarjeta abre
+   el resumen con el reparto guardado, sin controles para editar.
+4. Volver al catálogo, actualizar offline y abrir Oportunidades de nuevo:
+   debe seguir siendo posible consultar la copia.
+5. Reconectar y actualizar Oportunidades: se recuperan creación y edición.
+
+Verificación: suite previa de 50 pruebas aprobada, más dos nuevas pruebas
+aprobadas de reapertura de SQLite y pantalla de solo lectura (52 en total).
+Análisis sin incidencias y compilación Web correcta. La sesión debe abrirse
+con internet: el arranque completamente offline sigue pendiente.
+
+El usuario confirmó que las oportunidades offline conservan el reparto,
+permiten consultar, bloquean crear/editar y recuperan las acciones al
+reconectar. Commit autorizado con la identidad de Julián.

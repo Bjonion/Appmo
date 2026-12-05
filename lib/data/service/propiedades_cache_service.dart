@@ -68,7 +68,7 @@ class PropiedadesCacheService
       _ultima = copia.propiedades;
       final fecha = copia.fecha.toLocal().toString().split('.').first;
       avisoLocal =
-          'Sin conexión. Copia local del $fecha. Puedes consultar y filtrar; publicar y gestionar oportunidades requiere conexión.';
+          'Sin conexión. Copia local del $fecha. Puedes consultar y filtrar; publicar requiere conexión.';
       return copia.propiedades;
     }
     desdeCache = false;
@@ -87,8 +87,9 @@ class PropiedadesCacheService
 
   @override
   Future<void> agregar(Propiedad propiedad) async {
-    if (desdeCache)
+    if (desdeCache) {
       throw StateError('Conéctate y actualiza el catálogo antes de publicar.');
+    }
     await remoto.agregar(propiedad);
     // Un fallo local después de publicar no debe aparentar un fallo remoto.
     if (_ultima != null) {

@@ -292,7 +292,7 @@ class _CatalogoPantallaState extends State<CatalogoPantalla> {
         ),
         if (widget.rol == 'Agente')
           OutlinedButton.icon(
-            onPressed: !_viewModel.puedeEscribir || _propiedades.isEmpty ? null : _abrirOportunidades,
+            onPressed: _viewModel.cargando || _viewModel.error != null || _propiedades.isEmpty ? null : _abrirOportunidades,
             icon: const Icon(Icons.bar_chart_outlined),
             label: const Text('Oportunidades'),
           ),

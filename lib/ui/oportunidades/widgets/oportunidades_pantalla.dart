@@ -48,6 +48,20 @@ class _OportunidadesPantallaState extends State<OportunidadesPantalla> {
   }
 
   Future<void> _abrirRegistro([Oportunidad? oportunidad]) async {
+    if (_viewModel.desdeCache && oportunidad != null) {
+      await showDialog<void>(context: context, builder: (context) => AlertDialog(
+        title: Text(oportunidad.propiedad.titulo),
+        content: Text('Solo consulta · copia local\n'
+          'Venta: ${formatearPesos(oportunidad.precioVenta)}\n'
+          'Comisión: ${formatearPesos(oportunidad.comisionTotal)}\n'
+          'Captadora: ${oportunidad.captador} (${oportunidad.porcentajeCaptador}%)\n'
+          'Colocadora: ${oportunidad.colocador} (${oportunidad.porcentajeColocador}%)\n'
+          'Estado: ${oportunidad.estado}'),
+        actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cerrar'))],
+      ));
+      return;
+    }
+    if (!_viewModel.puedeEscribir) return;
     final resultado = await Navigator.push<Oportunidad>(
       context,
       MaterialPageRoute<Oportunidad>(
@@ -111,6 +125,7 @@ class _OportunidadesPantallaState extends State<OportunidadesPantalla> {
             style: TextStyle(color: Color(0xFF5D6670)),
           ),
           const SizedBox(height: 18),
+          if (_viewModel.avisoLocal != null) Text(_viewModel.avisoLocal!),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(18),
@@ -143,7 +158,7 @@ class _OportunidadesPantallaState extends State<OportunidadesPantalla> {
           SizedBox(
             height: 50,
             child: FilledButton.icon(
-              onPressed: widget.propiedades.isEmpty ? null : _abrirRegistro,
+              onPressed: !_viewModel.puedeEscribir || widget.propiedades.isEmpty ? null : _abrirRegistro,
               icon: const Icon(Icons.add_circle_outline),
               label: const Text('Nueva oportunidad'),
             ),

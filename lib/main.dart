@@ -1,3 +1,5 @@
+import 'data/service/local/oportunidades_sqlite_service.dart';
+import 'data/service/oportunidades_cache_service.dart';
 import 'data/service/local/catalogo_sqlite_service.dart';
 import 'data/service/local/sqlite/factory.dart';
 import 'data/service/propiedades_cache_service.dart';
@@ -27,6 +29,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   final cacheCatalogo = CatalogoSqliteService(sqliteFactory);
+  final cacheOportunidades = OportunidadesSqliteService(sqliteFactory);
   final sesion = SesionViewModel(
     AutenticacionRepository(
       FirebaseAutenticacionService(FirebaseAuth.instance),
@@ -40,7 +43,7 @@ Future<void> main() async {
         preferencias: (uid) =>
             PreferenciasCatalogoRepository(PreferenciasLocalService(), uid),
         oportunidades: (uid) => OportunidadesRepository(
-          FirestoreOportunidadesService(FirebaseFirestore.instance, uid),
+          OportunidadesCacheService(FirestoreOportunidadesService(FirebaseFirestore.instance, uid), cacheOportunidades, uid),
         ),
         propiedades: (uid) => PropiedadesRepository(
           PropiedadesCacheService(

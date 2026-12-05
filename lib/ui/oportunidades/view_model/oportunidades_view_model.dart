@@ -1,3 +1,4 @@
+import '../../../data/service/oportunidades_cache_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:appflutter/domain/models/oportunidad.dart';
 import 'package:appflutter/data/repository/oportunidades_repository.dart';
@@ -7,6 +8,9 @@ class OportunidadesViewModel extends ChangeNotifier {
   final OportunidadesRepository _repository;
   List<Oportunidad> _datos = [];
   List<Oportunidad> get oportunidades => List.unmodifiable(_datos);
+  bool get desdeCache => _repository.desdeCache;
+  String? get avisoLocal => _repository.avisoLocal;
+  bool get puedeEscribir => !cargando && error == null && !desdeCache;
   bool cargando = false;
   String? error;
   bool _cerrado = false;
@@ -18,8 +22,11 @@ class OportunidadesViewModel extends ChangeNotifier {
     try {
       final datos = await _repository.consultar();
       if (!_cerrado) _datos = datos;
-    } catch (_) {
-      if (!_cerrado) error = 'No se pudieron cargar las oportunidades. Revisa tu conexión y reintenta.';
+    } catch (fallo) {
+      if (!_cerrado) {
+        _datos = [];
+        error = fallo is SinCopiaOportunidades ? 'Sin conexión y sin copia local de oportunidades. Conéctate para cargarlas.' : 'No se pudieron cargar las oportunidades. Revisa tu conexión y reintenta.';
+      }
     } finally {
       if (!_cerrado) {
         cargando = false;
