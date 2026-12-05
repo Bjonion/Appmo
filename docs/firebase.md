@@ -41,8 +41,8 @@ Las pruebas de widgets comprueban el prototipo sin acceder a Firebase. Compilar 
 Resultado del 5 de diciembre de 2026: análisis sin incidencias, 17 pruebas
 aprobadas y compilación Web completada. Se declaró `flutter_web_plugins` del
 SDK para el registro de plugins Web. La compilación muestra un aviso no
-bloqueante sobre la fuente CupertinoIcons; falta verificar el arranque y la
-visualización en un dispositivo o navegador.
+bloqueante sobre la fuente CupertinoIcons. La validación manual posterior en
+navegador se registra al final; Android sigue pendiente.
 
 ## Acceso y perfil: conexión local
 
@@ -75,7 +75,7 @@ La creación y la ubicación fueron verificadas con `firestore:databases:get`.
 desplegó estas reglas correctamente. Una lectura REST sin credenciales a
 `usuarios/verificacion-sin-sesion` devolvió HTTP 403 `PERMISSION_DENIED`,
 sin crear datos. Esta comprobación no sustituye las pruebas con usuarios de
-distintos roles y UID, que siguen pendientes.
+distintos roles y UID, cuyos resultados posteriores se registran abajo.
 
 ```sh
 firebase firestore:databases:get '(default)' --project inmoconecta-714c1 --non-interactive
@@ -128,10 +128,24 @@ una contraseña incorrecta y una lectura anónima. El script no imprime ni guard
 tokens y no crea cuentas; requiere la configuración local de Android y el
 archivo privado de cuentas. No ejecutarlo como prueba sin conexión.
 
-Estas comprobaciones por REST no sustituyen la prueba visual de Flutter en un
-dispositivo: siguen pendientes el ingreso, reinicio con sesión persistida y
-cierre de sesión desde la interfaz. Las 25 pruebas locales del paso previo
-cubren el flujo con servicios simulados, no con el SDK contra el servidor.
+Las 25 pruebas locales del paso previo cubren el flujo con servicios simulados,
+no con el SDK contra el servidor.
+
+### Validación manual en navegador — 5 de diciembre de 2026
+
+El usuario confirmó haber probado personalmente los tres roles en la app
+servida en `http://127.0.0.1:7357`. El asistente no operó el navegador.
+
+| Rol | Ingreso al catálogo | Sesión al recargar | Cierre vuelve al formulario |
+|---|---|---|---|
+| Comprador | Confirmado | Confirmado | Confirmado |
+| Propietario | Confirmado | Confirmado | Confirmado |
+| Agente | Confirmado | Confirmado | Confirmado |
+
+La evidencia es el reporte del usuario; no se capturaron imágenes ni se ejecutó
+una prueba visual automatizada. Esto confirma el recorrido indicado en Web,
+sin extender el resultado a Android, al reinicio completo del navegador ni a
+otros recorridos. La prueba en dispositivo Android continúa pendiente.
 
 `firestore.rules` permite obtener el perfil propio y deniega escrituras y otras
 colecciones. No son todavía las reglas finales de propiedades y oportunidades.

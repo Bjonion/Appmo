@@ -122,7 +122,8 @@ La organización vigente y el alcance de esta primera migración están en
 arrancar. El acceso está conectado a Authentication y al perfil de Firestore;
 Firestore está creado en `us-east1` con reglas de perfil propio desplegadas.
 Correo y contraseña están habilitados, con tres cuentas de prueba verificadas
-por API. Falta la validación visual en dispositivo. Propiedades y oportunidades
+por API. El usuario confirmó ingreso, sesión al recargar y cierre de sesión en
+navegador para los tres roles. La prueba Android sigue pendiente. Propiedades y oportunidades
 siguen en memoria.
 La configuración local necesaria se documenta en [`docs/firebase.md`](docs/firebase.md).
 
