@@ -120,7 +120,8 @@ La organización vigente y el alcance de esta primera migración están en
 [`docs/estructura.md`](docs/estructura.md). El proyecto Firebase comunicado es
 `inmoconecta-714c1`; Android y Web están vinculados y Firebase se inicializa al
 arrancar. El acceso está conectado a Authentication y al perfil de Firestore;
-la configuración remota y la prueba real están pendientes. Propiedades y
+Firestore está creado en `us-east1` con reglas de perfil propio desplegadas.
+La habilitación del proveedor de acceso y la prueba con cuentas reales siguen pendientes. Propiedades y
 oportunidades siguen en memoria.
 La configuración local necesaria se documenta en [`docs/firebase.md`](docs/firebase.md).
 

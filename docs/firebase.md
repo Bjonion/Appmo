@@ -63,20 +63,34 @@ propiedades y oportunidades todavía son datos demostrativos en memoria.
 `MainApp` permite inyectar una pantalla inicial para las pruebas históricas;
 el punto de entrada `main` siempre construye la sesión real.
 
-### Requisitos remotos pendientes
+### Configuración remota de Firestore
 
-La consulta por CLI a Firestore devolvió HTTP 403: API no utilizada o
-deshabilitada. No se creó una base ni se habilitó facturación. Antes de una
-prueba real se necesita:
+El 5 de diciembre de 2026 se habilitó la API de Firestore mediante la sesión
+existente de Firebase CLI. Con confirmación del equipo se creó `(default)` en
+`us-east1` (Carolina del Sur), edición Standard y modo nativo. No se cambió el
+plan de facturación. La ubicación no se puede cambiar después de crear la base.
+La creación y la ubicación fueron verificadas con `firestore:databases:get`.
 
-1. Habilitar Firestore y acordar la ubicación de la base `(default)`.
-2. Verificar/habilitar correo y contraseña en Authentication.
-3. Validar y desplegar reglas que permitan leer únicamente el perfil propio.
-4. Crear cuentas de prueba y sus documentos `usuarios/{uid}` desde un entorno
+`firebase.json` vincula la base con `firestore.rules`. Firebase compiló y
+desplegó estas reglas correctamente. Una lectura REST sin credenciales a
+`usuarios/verificacion-sin-sesion` devolvió HTTP 403 `PERMISSION_DENIED`,
+sin crear datos. Esta comprobación no sustituye las pruebas con usuarios de
+distintos roles y UID, que siguen pendientes.
+
+```sh
+firebase firestore:databases:get '(default)' --project inmoconecta-714c1 --non-interactive
+firebase deploy --only firestore:rules --project inmoconecta-714c1 --non-interactive
+```
+
+### Requisitos restantes para la prueba real
+
+1. Verificar/habilitar correo y contraseña en Authentication.
+2. Crear cuentas de prueba y sus documentos `usuarios/{uid}` desde un entorno
    administrativo confiable. No permitir que el cliente se asigne `Agente`.
-5. Ejecutar pruebas reales de acceso, restauración y cierre de sesión.
+3. Probar lectura del perfil propio, denegación de perfiles ajenos y escrituras.
+4. Ejecutar pruebas reales de acceso, restauración y cierre de sesión.
 
-`firestore.rules` es una propuesta local no desplegada: permite obtener el
+`firestore.rules` está desplegado para esta etapa: permite obtener el
 perfil propio y deniega escrituras y otras colecciones. No son todavía las
 reglas finales para propiedades y oportunidades. El registro de cuentas y el
 provisionamiento de perfiles se implementarán en el siguiente paso; el método
@@ -87,3 +101,4 @@ de registro del repositorio aún no tiene un formulario conectado.
 - [Configuración oficial de Flutter y Firebase](https://firebase.google.com/docs/flutter/setup).
 - [Referencia de Firebase CLI](https://firebase.google.com/docs/cli).
 - [Authentication con correo y contraseña](https://firebase.google.com/docs/auth/flutter/password-auth).
+- [Ubicaciones de Firestore](https://firebase.google.com/docs/firestore/locations).

@@ -1,4 +1,4 @@
-// Propuesta local para la etapa de acceso. Pendiente de validar y desplegar.
+// Reglas de la etapa de acceso: perfil propio de solo lectura.
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
