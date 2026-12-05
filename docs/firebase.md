@@ -45,9 +45,25 @@ visualización en un dispositivo o navegador.
 
 ## Siguiente etapa
 
-Configurar Authentication y reemplazar el acceso demostrativo, conservando el diseño aprobado. Los demás servicios se abordarán por etapas.
+En `codex/andres-authentication` se preparó la base de Authentication con
+`firebase_auth` 7.1.0: identidad sin contraseña, contrato de servicio,
+adaptador Firebase y repositorio con validación y errores en español.
+La capa permite registro, ingreso, cambios de sesión y cierre de sesión.
+Todavía no está conectada a los widgets: las pantallas siguen en modo demo.
+
+El adaptador usa las operaciones oficiales del SDK. Las pruebas del repositorio
+utilizan un servicio de prueba y no crean usuarios reales. Falta validar el
+adaptador contra Firebase o su emulador y comprobar si el proveedor de correo
+y contraseña está habilitado en el proyecto; no se ha modificado ese ajuste.
+
+El siguiente paso será conectar el formulario y resolver el perfil con su rol
+persistido. El selector demostrativo no debe conceder permisos a una cuenta.
+El registro de Firebase crea también una sesión, por lo que se deberá completar
+el perfil antes de permitir acceso al catálogo. Los demás servicios se
+abordarán por etapas. No se almacenarán contraseñas en SQLite ni preferencias.
 
 ## Referencias
 
 - [Configuración oficial de Flutter y Firebase](https://firebase.google.com/docs/flutter/setup).
 - [Referencia de Firebase CLI](https://firebase.google.com/docs/cli).
+- [Authentication con correo y contraseña](https://firebase.google.com/docs/auth/flutter/password-auth).
