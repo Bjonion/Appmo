@@ -1,5 +1,7 @@
+import '../view_model/acceso_view_model.dart';
+
 import 'package:flutter/material.dart';
-import 'package:appflutter/screen/catalogo_pantalla.dart';
+import 'package:appflutter/ui/catalogo/widgets/catalogo_pantalla.dart';
 
 class AccesoPantalla extends StatefulWidget {
   const AccesoPantalla({super.key});
@@ -13,10 +15,12 @@ class _AccesoPantallaState extends State<AccesoPantalla> {
   final _correoController = TextEditingController();
   final _contrasenaController = TextEditingController();
 
-  final List<String> _roles = const ['Comprador', 'Propietario', 'Agente'];
-
-  String _rolSeleccionado = 'Comprador';
-  bool _ocultarContrasena = true;
+  final _viewModel = AccesoViewModel();
+  List<String> get _roles => _viewModel.roles;
+  String get _rolSeleccionado => _viewModel.rolSeleccionado;
+  set _rolSeleccionado(String valor) => _viewModel.rolSeleccionado = valor;
+  bool get _ocultarContrasena => _viewModel.ocultarContrasena;
+  set _ocultarContrasena(bool valor) => _viewModel.ocultarContrasena = valor;
 
   @override
   void dispose() {
@@ -70,17 +74,7 @@ class _AccesoPantallaState extends State<AccesoPantalla> {
                                 prefixIcon: Icon(Icons.email_outlined),
                                 border: OutlineInputBorder(),
                               ),
-                              validator: (value) {
-                                final correo = value?.trim() ?? '';
-                                if (correo.isEmpty) {
-                                  return 'Ingresa tu correo electrónico';
-                                }
-                                if (!correo.contains('@') ||
-                                    !correo.contains('.')) {
-                                  return 'Ingresa un correo válido';
-                                }
-                                return null;
-                              },
+                              validator: _viewModel.validarCorreo,
                             ),
                             const SizedBox(height: 18),
                             TextFormField(
@@ -106,15 +100,7 @@ class _AccesoPantallaState extends State<AccesoPantalla> {
                                   ),
                                 ),
                               ),
-                              validator: (value) {
-                                if (value == null || value.isEmpty) {
-                                  return 'Ingresa tu contraseña';
-                                }
-                                if (value.length < 6) {
-                                  return 'Usa al menos 6 caracteres';
-                                }
-                                return null;
-                              },
+                              validator: _viewModel.validarContrasena,
                             ),
                             const SizedBox(height: 18),
                             DropdownButtonFormField<String>(

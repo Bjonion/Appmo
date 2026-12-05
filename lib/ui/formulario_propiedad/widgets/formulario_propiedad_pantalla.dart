@@ -1,6 +1,7 @@
+import '../view_model/formulario_propiedad_view_model.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:appflutter/modelos/propiedad.dart';
 
 class FormularioPropiedadPantalla extends StatefulWidget {
   const FormularioPropiedadPantalla({super.key, required this.rol});
@@ -42,40 +43,11 @@ class _FormularioPropiedadPantallaState
     super.dispose();
   }
 
-  String? _validarObligatorio(String? valor) {
-    if (valor == null || valor.trim().isEmpty) {
-      return 'Campo obligatorio';
-    }
-    return null;
-  }
-
-  String? _validarNumeroPositivo(String? valor) {
-    final errorObligatorio = _validarObligatorio(valor);
-    if (errorObligatorio != null) {
-      return errorObligatorio;
-    }
-
-    final numero = int.tryParse(valor!.trim());
-    if (numero == null || numero <= 0) {
-      return 'Ingresa un valor mayor que cero';
-    }
-    return null;
-  }
-
-  String _formatearPrecio(String valor) {
-    final digitos = valor.replaceAll(RegExp(r'\D'), '');
-    final grupos = <String>[];
-
-    for (var fin = digitos.length; fin > 0; fin -= 3) {
-      var inicio = fin - 3;
-      if (inicio < 0) {
-        inicio = 0;
-      }
-      grupos.insert(0, digitos.substring(inicio, fin));
-    }
-
-    return r'$ ' + grupos.join('.');
-  }
+  final _viewModel = FormularioPropiedadViewModel();
+  String? _validarObligatorio(String? valor) =>
+      _viewModel.validarObligatorio(valor);
+  String? _validarNumeroPositivo(String? valor) =>
+      _viewModel.validarNumeroPositivo(valor);
 
   void _seleccionarImagen() {
     setState(() {
@@ -95,15 +67,15 @@ class _FormularioPropiedadPantallaState
       return;
     }
 
-    final propiedad = Propiedad(
+    final propiedad = _viewModel.crear(
       titulo: _tituloController.text.trim(),
       ciudad: _ciudadSeleccionada!,
       sector: _direccionController.text.trim(),
       tipo: _tipoSeleccionado!,
-      precio: _formatearPrecio(_precioController.text),
-      habitaciones: int.parse(_habitacionesController.text.trim()),
-      banos: int.parse(_banosController.text.trim()),
-      area: int.parse(_areaController.text.trim()),
+      precio: _precioController.text,
+      habitaciones: _habitacionesController.text.trim(),
+      banos: _banosController.text.trim(),
+      area: _areaController.text.trim(),
       descripcion: _descripcionController.text.trim(),
       responsable: _responsableController.text.trim(),
     );

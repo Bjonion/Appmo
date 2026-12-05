@@ -4,8 +4,8 @@
 |---|---|
 | Integrantes | Andrés y Julián |
 | Curso y grupo | Programación Móvil (IF2004), grupo 601 |
-| Versión | 1.9, 26 de septiembre de 2026 |
-| Estado | Definición aprobada para el primer entregable |
+| Versión | 2.1, 5 de diciembre de 2026 |
+| Estado | Transición al entregable final: estructura por capas, datos demostrativos |
 
 ## Tabla de contenido
 
@@ -161,7 +161,6 @@ presenta a continuación.
   oportunidad.
 - Edición, desactivación y gestión avanzada de estados de propiedades y
   oportunidades.
-- Material de presentación durante esta etapa del desarrollo.
 
 ## 6. Funcionalidades
 
@@ -446,45 +445,55 @@ resumen informativo antes de guardar la oportunidad.
 | Navegación inicial | `Navigator.push`, `MaterialPageRoute` y `Navigator.pop` |
 | Datos de la primera entrega | Objetos y listas demostrativas en memoria |
 
-La primera entrega no agregará paquetes de navegación, manejo de estado ni
-arquitecturas avanzadas. En una etapa posterior se prevén `firebase_auth`,
-`cloud_firestore` y `firebase_storage` para cumplir RF-14. Las versiones se
-fijarán en `pubspec.yaml` cuando se implemente esa etapa.
+La primera entrega utilizó una estructura sencilla. El 5 de diciembre se aprobó
+la reorganización por capas tomando únicamente la organización del proyecto
+`mvvm_flutter.zip` como referencia. Se mantienen los widgets visuales, los datos
+demostrativos y la navegación. No se agregan dependencias en esta etapa.
 
-### 14.2 Estructura prevista de `lib/`
+Proyecto Firebase comunicado por el equipo: `inmoconecta-714c1`. Todavía no se
+inicializa ni se accede a servicios remotos. Autenticación, Firestore, SQLite y
+los demás requisitos finales siguen pendientes; esta versión no declara el
+entregable final terminado.
+
+### 14.2 Estructura actual de `lib/`
 
 ```text
 lib/
 ├── main.dart
-├── modelos/
-│   ├── oportunidad.dart
-│   └── propiedad.dart
-└── screen/
-│   ├── acceso_pantalla.dart
-│   ├── catalogo_pantalla.dart
-│   ├── detalle_propiedad_pantalla.dart
-│   ├── formulario_propiedad_pantalla.dart
-│   ├── oportunidades_pantalla.dart
-│   └── registro_oportunidad_pantalla.dart
+├── config/dependencias_demo.dart
+├── domain/
+│   ├── models/
+│   └── reglas/
+├── data/
+│   ├── repository/
+│   └── service/local/
+└── ui/
+    ├── acceso/{view_model,widgets}/
+    ├── catalogo/{view_model,widgets}/
+    ├── detalle_propiedad/widgets/
+    ├── formulario_propiedad/{view_model,widgets}/
+    ├── oportunidades/{view_model,widgets}/
+    ├── registro_oportunidad/{view_model,widgets}/
+    └── core/
 ```
 
 ### 14.3 Tabla de rutas
 
 | ID | Archivo | Se llega desde | Recibe |
 |---|---|---|---|
-| P-01 | `lib/screen/acceso_pantalla.dart` | `main.dart` | Nada |
-| P-02 | `lib/screen/catalogo_pantalla.dart` | P-01 con `Navigator.push` | Rol del usuario |
-| P-03 | `lib/screen/detalle_propiedad_pantalla.dart` | P-02 con `Navigator.push` | Objeto `Propiedad` seleccionado |
-| P-04 | `lib/screen/formulario_propiedad_pantalla.dart` | P-02 con `Navigator.push` | Rol del usuario |
-| P-05 | `lib/screen/oportunidades_pantalla.dart` | P-02 con `Navigator.push` | Rol del usuario |
-| P-06 | `lib/screen/registro_oportunidad_pantalla.dart` | P-05 con `Navigator.push` | Objeto `Oportunidad` opcional |
+| P-01 | `lib/ui/acceso/widgets/acceso_pantalla.dart` | `main.dart` | Nada |
+| P-02 | `lib/ui/catalogo/widgets/catalogo_pantalla.dart` | P-01 con `Navigator.push` | Rol del usuario |
+| P-03 | `lib/ui/detalle_propiedad/widgets/detalle_propiedad_pantalla.dart` | P-02 con `Navigator.push` | Objeto `Propiedad` seleccionado |
+| P-04 | `lib/ui/formulario_propiedad/widgets/formulario_propiedad_pantalla.dart` | P-02 con `Navigator.push` | Rol del usuario |
+| P-05 | `lib/ui/oportunidades/widgets/oportunidades_pantalla.dart` | P-02 con `Navigator.push` | Rol del usuario |
+| P-06 | `lib/ui/registro_oportunidad/widgets/registro_oportunidad_pantalla.dart` | P-05 con `Navigator.push` | Objeto `Oportunidad` opcional |
 
 ### 14.4 Criterios de implementación
 
 - Cada pantalla será un widget ubicado en su propio archivo y contendrá
   `Scaffold`, título y contenido reconocible.
-- Todos los archivos que construyen P-01 a P-06 estarán dentro de
-  `lib/screen/`. No se creará una segunda carpeta para las pantallas.
+- P-01 a P-06 viven en `lib/ui/<funcionalidad>/widgets/`. Se retiró la ubicación
+  anterior `lib/screen/`, sin mantener pantallas duplicadas.
 - `main.dart` configurará el tema y abrirá únicamente P-01.
 - P-02 construirá P-03 con el objeto seleccionado, no con un valor fijo.
 - Los formularios comprobarán campos obligatorios antes de navegar.
@@ -493,7 +502,7 @@ lib/
 
 ### 14.5 Flujo de ramas, aprobación e integración
 
-El trabajo de pantallas se desarrollará en dos etapas consecutivas:
+El primer entregable se organizó en estas dos etapas, ya integradas:
 
 1. Se creará `feature/andres` desde `main` para implementar P-01 a P-03.
 2. Cada paso será revisado y aprobado antes de crear su commit.
@@ -511,6 +520,11 @@ Este orden permite que Julián construya sus pantallas sobre la navegación ya
 integrada de Andrés y deja evidencia separada de los aportes de ambos
 integrantes. Ningún integrante debe fusionar su propio Pull Request.
 
+La etapa final utiliza ramas por funcionalidad. Esta reorganización se prepara
+en `codex/refactor-estructura-mvvm`. La asignación de autoría y los commits se
+revisan con el equipo; no se declaran nuevos aportes respaldados por Git hasta
+que existan las evidencias correspondientes.
+
 ## Historial de cambios
 
 | Versión | Fecha | Cambio | Responsable |
@@ -525,6 +539,8 @@ integrantes. Ningún integrante debe fusionar su propio Pull Request.
 | 1.7 | 26 de septiembre de 2026 | Se aprobó y documentó el mockup de P-04 Formulario de propiedad. | Julián |
 | 1.8 | 26 de septiembre de 2026 | Se aprobó y documentó el mockup de P-05 Lista de oportunidades. | Julián |
 | 1.9 | 26 de septiembre de 2026 | Se aprobó y documentó el mockup de P-06 Registro y cálculo de oportunidad. | Julián |
+| 2.0 | 26 de septiembre de 2026 | Se registró la integración del prototipo navegable y se añadieron la presentación, los recursos de marca y las guías de preparación para la sustentación. | Andrés y Julián |
+| 2.1 | 5 de diciembre de 2026 | Reorganización aprobada en dominio, datos y UI con ViewModels para preparar la entrega final, conservando diseño y funcionamiento. Firebase identificado pero pendiente de integración. | Preparación asistida por Codex; revisión del equipo pendiente |
 
 ## Referencias
 
@@ -555,7 +571,8 @@ la estructura del README antes de elaborar esta definición.
 
 Se aceptaron las propuestas que conservan el alcance de InmoConecta y las
 técnicas vistas en clase. Se corrigió la propuesta técnica inicial para no usar
-Riverpod, `go_router` ni Clean Architecture en el esqueleto navegable. Se
-descartó desarrollar la presentación en esta etapa. Andrés y Julián revisarán,
-corregirán y deberán poder explicar cada requerimiento, regla, pantalla y línea
-de código antes de entregar el proyecto.
+Riverpod, `go_router` ni Clean Architecture en el esqueleto navegable. La
+presentación fue preparada con ayuda de Codex, junto con recursos visuales de
+apoyo y dos guías de comprensión del código. Andrés y
+Julián revisarán, corregirán y deberán poder explicar cada requerimiento, regla,
+pantalla y línea de código antes de entregar el proyecto.

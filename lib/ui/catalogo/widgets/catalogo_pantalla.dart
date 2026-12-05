@@ -1,8 +1,12 @@
+import 'package:appflutter/config/dependencias_demo.dart';
+
+import '../view_model/catalogo_view_model.dart';
+
 import 'package:flutter/material.dart';
-import 'package:appflutter/modelos/propiedad.dart';
-import 'package:appflutter/screen/detalle_propiedad_pantalla.dart';
-import 'package:appflutter/screen/formulario_propiedad_pantalla.dart';
-import 'package:appflutter/screen/oportunidades_pantalla.dart';
+import 'package:appflutter/domain/models/propiedad.dart';
+import 'package:appflutter/ui/detalle_propiedad/widgets/detalle_propiedad_pantalla.dart';
+import 'package:appflutter/ui/formulario_propiedad/widgets/formulario_propiedad_pantalla.dart';
+import 'package:appflutter/ui/oportunidades/widgets/oportunidades_pantalla.dart';
 
 class CatalogoPantalla extends StatefulWidget {
   const CatalogoPantalla({super.key, required this.rol});
@@ -14,65 +18,30 @@ class CatalogoPantalla extends StatefulWidget {
 }
 
 class _CatalogoPantallaState extends State<CatalogoPantalla> {
-  static const List<Propiedad> _propiedadesIniciales = [
-    Propiedad(
-      titulo: 'Apartamento moderno en Laureles',
-      ciudad: 'Medellín',
-      sector: 'Laureles',
-      tipo: 'Apartamento',
-      precio: r'$ 480.000.000',
-      habitaciones: 3,
-      banos: 2,
-      area: 96,
-      descripcion:
-          'Apartamento iluminado con balcón, cocina abierta y excelente '
-          'ubicación cerca de parques y servicios.',
-      responsable: 'Andrés Gómez',
-    ),
-    Propiedad(
-      titulo: 'Casa familiar en Envigado',
-      ciudad: 'Envigado',
-      sector: 'Loma de Las Brujas',
-      tipo: 'Casa',
-      precio: r'$ 720.000.000',
-      habitaciones: 4,
-      banos: 3,
-      area: 180,
-      descripcion:
-          'Casa amplia con zona verde, espacios familiares y acceso cercano '
-          'a servicios y vías principales.',
-      responsable: 'Andrés Gómez',
-    ),
-  ];
-
-  late final List<Propiedad> _propiedades;
-  late List<Propiedad> _resultados;
-  String _ciudadSeleccionada = 'Todas';
-  String _tipoSeleccionado = 'Todos';
+  late final CatalogoViewModel _viewModel;
+  List<Propiedad> get _propiedades => _viewModel.propiedades;
+  List<Propiedad> get _resultados => _viewModel.resultados;
+  String get _ciudadSeleccionada => _viewModel.ciudadSeleccionada;
+  set _ciudadSeleccionada(String valor) =>
+      _viewModel.ciudadSeleccionada = valor;
+  String get _tipoSeleccionado => _viewModel.tipoSeleccionado;
+  set _tipoSeleccionado(String valor) => _viewModel.tipoSeleccionado = valor;
 
   @override
   void initState() {
     super.initState();
-    _propiedades = List<Propiedad>.of(_propiedadesIniciales);
-    _resultados = List<Propiedad>.of(_propiedades);
+    _viewModel = DependenciasDemo.catalogo()..addListener(_actualizar);
   }
 
-  List<Propiedad> _filtrarPropiedades() {
-    return _propiedades.where((propiedad) {
-      final coincideCiudad =
-          _ciudadSeleccionada == 'Todas' ||
-          propiedad.ciudad == _ciudadSeleccionada;
-      final coincideTipo =
-          _tipoSeleccionado == 'Todos' || propiedad.tipo == _tipoSeleccionado;
-      return coincideCiudad && coincideTipo;
-    }).toList();
+  void _actualizar() => setState(() {});
+  @override
+  void dispose() {
+    _viewModel.removeListener(_actualizar);
+    _viewModel.dispose();
+    super.dispose();
   }
 
-  void _aplicarFiltros() {
-    setState(() {
-      _resultados = _filtrarPropiedades();
-    });
-  }
+  void _aplicarFiltros() => _viewModel.aplicarFiltros();
 
   Future<void> _abrirFormularioPropiedad() async {
     final nuevaPropiedad = await Navigator.push<Propiedad>(
@@ -86,10 +55,7 @@ class _CatalogoPantallaState extends State<CatalogoPantalla> {
       return;
     }
 
-    setState(() {
-      _propiedades.insert(0, nuevaPropiedad);
-      _resultados = _filtrarPropiedades();
-    });
+    _viewModel.agregar(nuevaPropiedad);
 
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Propiedad guardada correctamente.')),

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:appflutter/modelos/propiedad.dart';
+import 'package:appflutter/domain/models/propiedad.dart';
 
 class DetallePropiedadPantalla extends StatelessWidget {
   const DetallePropiedadPantalla({super.key, required this.propiedad});

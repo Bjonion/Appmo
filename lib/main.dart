@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:appflutter/screen/acceso_pantalla.dart';
+import 'package:appflutter/ui/acceso/widgets/acceso_pantalla.dart';
 
 void main() {
   runApp(const MainApp());

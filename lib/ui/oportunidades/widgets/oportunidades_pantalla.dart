@@ -1,7 +1,12 @@
+import 'package:appflutter/config/dependencias_demo.dart';
+import 'package:appflutter/ui/core/formato_moneda.dart';
+
+import '../view_model/oportunidades_view_model.dart';
+
 import 'package:flutter/material.dart';
-import 'package:appflutter/modelos/oportunidad.dart';
-import 'package:appflutter/modelos/propiedad.dart';
-import 'package:appflutter/screen/registro_oportunidad_pantalla.dart';
+import 'package:appflutter/domain/models/oportunidad.dart';
+import 'package:appflutter/domain/models/propiedad.dart';
+import 'package:appflutter/ui/registro_oportunidad/widgets/registro_oportunidad_pantalla.dart';
 
 class OportunidadesPantalla extends StatefulWidget {
   const OportunidadesPantalla({
@@ -18,35 +23,21 @@ class OportunidadesPantalla extends StatefulWidget {
 }
 
 class _OportunidadesPantallaState extends State<OportunidadesPantalla> {
-  late final List<Oportunidad> _oportunidades;
-
+  late final OportunidadesViewModel _viewModel;
+  List<Oportunidad> get _oportunidades => _viewModel.oportunidades;
   @override
   void initState() {
     super.initState();
-    _oportunidades = [
-      Oportunidad(
-        propiedad: widget.propiedades.first,
-        captador: 'Laura Martínez',
-        colocador: 'Julián López',
-        precioVenta: 480000000,
-        comisionTotal: 24000000,
-        porcentajeCaptador: 50,
-        porcentajeColocador: 50,
-        estado: 'Registrada',
-      ),
-      Oportunidad(
-        propiedad: widget.propiedades.length > 1
-            ? widget.propiedades[1]
-            : widget.propiedades.first,
-        captador: 'Andrés Gómez',
-        colocador: 'Carolina Ruiz',
-        precioVenta: 720000000,
-        comisionTotal: 36000000,
-        porcentajeCaptador: 50,
-        porcentajeColocador: 50,
-        estado: 'Reservada',
-      ),
-    ];
+    _viewModel = DependenciasDemo.oportunidades(widget.propiedades)
+      ..addListener(_actualizar);
+  }
+
+  void _actualizar() => setState(() {});
+  @override
+  void dispose() {
+    _viewModel.removeListener(_actualizar);
+    _viewModel.dispose();
+    super.dispose();
   }
 
   Future<void> _abrirRegistro([Oportunidad? oportunidad]) async {
@@ -64,14 +55,7 @@ class _OportunidadesPantallaState extends State<OportunidadesPantalla> {
       return;
     }
 
-    setState(() {
-      if (oportunidad == null) {
-        _oportunidades.insert(0, resultado);
-      } else {
-        final indice = _oportunidades.indexOf(oportunidad);
-        _oportunidades[indice] = resultado;
-      }
-    });
+    _viewModel.guardar(resultado, anterior: oportunidad);
 
     ScaffoldMessenger.of(context)
         .showSnackBar(const SnackBar(content: Text('Oportunidad guardada.')));

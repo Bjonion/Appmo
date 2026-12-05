@@ -1,7 +1,11 @@
+import 'package:appflutter/ui/core/formato_moneda.dart';
+
+import '../view_model/registro_oportunidad_view_model.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:appflutter/modelos/oportunidad.dart';
-import 'package:appflutter/modelos/propiedad.dart';
+import 'package:appflutter/domain/models/oportunidad.dart';
+import 'package:appflutter/domain/models/propiedad.dart';
 
 class RegistroOportunidadPantalla extends StatefulWidget {
   const RegistroOportunidadPantalla({
@@ -20,12 +24,8 @@ class RegistroOportunidadPantalla extends StatefulWidget {
 
 class _RegistroOportunidadPantallaState
     extends State<RegistroOportunidadPantalla> {
-  static const _participantes = [
-    'Andrés Gómez',
-    'Carolina Ruiz',
-    'Julián López',
-    'Laura Martínez',
-  ];
+  final _viewModel = RegistroOportunidadViewModel();
+  static const _participantes = RegistroOportunidadViewModel.participantes;
 
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _precioVentaController;
@@ -77,45 +77,13 @@ class _RegistroOportunidadPantallaState
     super.dispose();
   }
 
-  String _formatearPorcentaje(double valor) {
-    if (valor == valor.roundToDouble()) {
-      return valor.round().toString();
-    }
-    return valor.toString();
-  }
-
-  String? _validarObligatorio(String? valor) {
-    if (valor == null || valor.trim().isEmpty) {
-      return 'Campo obligatorio';
-    }
-    return null;
-  }
-
-  String? _validarMonto(String? valor) {
-    final obligatorio = _validarObligatorio(valor);
-    if (obligatorio != null) {
-      return obligatorio;
-    }
-
-    final numero = int.tryParse(valor!.trim());
-    if (numero == null || numero <= 0) {
-      return 'Debe ser mayor que cero';
-    }
-    return null;
-  }
-
-  String? _validarPorcentaje(String? valor) {
-    final obligatorio = _validarObligatorio(valor);
-    if (obligatorio != null) {
-      return obligatorio;
-    }
-
-    final numero = double.tryParse(valor!.trim().replaceAll(',', '.'));
-    if (numero == null || numero < 0 || numero > 100) {
-      return 'Usa un valor entre 0 y 100';
-    }
-    return null;
-  }
+  String _formatearPorcentaje(double valor) =>
+      _viewModel.formatearPorcentaje(valor);
+  String? _validarObligatorio(String? valor) =>
+      _viewModel.validarObligatorio(valor);
+  String? _validarMonto(String? valor) => _viewModel.validarMonto(valor);
+  String? _validarPorcentaje(String? valor) =>
+      _viewModel.validarPorcentaje(valor);
 
   void _ocultarResumen() {
     if (_mostrarResumen || _mensajeCalculo != null) {
@@ -146,20 +114,16 @@ class _RegistroOportunidadPantallaState
       return false;
     }
 
-    final precioVenta = int.parse(_precioVentaController.text.trim());
-    if (_comisionTotal > precioVenta) {
+    final error = _viewModel.validarDistribucion(
+      precioVenta: int.parse(_precioVentaController.text.trim()),
+      comisionTotal: _comisionTotal,
+      porcentajeCaptador: _porcentajeCaptador,
+      porcentajeColocador: _porcentajeColocador,
+    );
+    if (error != null) {
       setState(() {
         _mostrarResumen = false;
-        _mensajeCalculo = 'La comisión no puede superar el precio de venta.';
-      });
-      return false;
-    }
-
-    final suma = _porcentajeCaptador + _porcentajeColocador;
-    if ((suma - 100).abs() > 0.001) {
-      setState(() {
-        _mostrarResumen = false;
-        _mensajeCalculo = 'Los porcentajes deben sumar exactamente 100 %.';
+        _mensajeCalculo = error;
       });
       return false;
     }
@@ -172,7 +136,7 @@ class _RegistroOportunidadPantallaState
   }
 
   Oportunidad _crearOportunidad() {
-    return Oportunidad(
+    return _viewModel.crear(
       propiedad: _propiedadSeleccionada,
       captador: _captadorSeleccionado!,
       colocador: _colocadorSeleccionado!,

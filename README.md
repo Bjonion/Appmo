@@ -13,7 +13,7 @@ distribución de la comisión entre la punta captadora y la punta colocadora.
 | Grupo | 601 |
 | Integrantes | Andrés y Julián |
 | Plataforma | Flutter para dispositivos móviles |
-| Estado | Definición y construcción del esqueleto navegable |
+| Estado | Transición al entregable final: estructura por capas con datos demostrativos |
 
 ## Integrantes y pantallas
 
@@ -31,6 +31,11 @@ realizar commits propios tanto en la documentación como en el código y revisar
 el trabajo del compañero mediante Pull Requests.
 
 ## Orden de trabajo en Git
+
+El listado siguiente conserva el proceso del primer entregable, ya integrado.
+Para el entregable final se utilizan ramas por funcionalidad. La reorganización
+inicia en `codex/refactor-estructura-mvvm`, con revisión antes de crear commits
+e integración mediante Pull Request revisado por el compañero.
 
 El desarrollo se realizará de forma secuencial para facilitar la revisión y
 evitar que ambos integrantes modifiquen al mismo tiempo los archivos centrales
@@ -98,16 +103,22 @@ estarán disponibles únicamente para agentes.
   crear una pantalla de detalle separada en este MVP.
 - El primer entregable utilizará datos demostrativos y navegación sencilla. La
   integración con Firebase se realizará en una etapa posterior.
-- No se utilizarán inicialmente `go_router`, Riverpod ni una arquitectura por
-  capas, porque el esqueleto navegable debe limitarse a los recursos vistos en
-  clase.
-- Cada pantalla se implementará en su propio archivo dentro de `lib/screen/`.
+- El primer entregable utilizó una estructura sencilla. Para la entrega final
+  se separan presentación, dominio y datos, sin agregar paquetes de navegación
+  ni cambiar el diseño.
+- Cada pantalla vive ahora en `lib/ui/<funcionalidad>/widgets/`, junto a su
+  `view_model/` cuando necesita lógica propia. Sustituye a `lib/screen/`.
 - Primero se completará e integrará la rama de Andrés; la rama de Julián se
   creará después desde la nueva versión de `main`.
-- La presentación de la sustentación queda aplazada para la fase final del
-  proyecto.
+- La presentación de la sustentación está en
+  `docs/presentacion/inmoconecta-presentacion.pptx`, con notas para una
+  exposición de aproximadamente ocho minutos y medio, incluida la demo.
 
 ## Documentación
+
+La organización vigente y el alcance de esta primera migración están en
+[`docs/estructura.md`](docs/estructura.md). El proyecto Firebase comunicado es
+`inmoconecta-714c1`; todavía no está conectado. Los datos siguen en memoria.
 
 La definición del MVP se almacenará en
 [`docs/definicion.md`](docs/definicion.md). Allí estarán los requerimientos, las
@@ -116,6 +127,11 @@ navegación.
 
 Los mockups se almacenarán en [`docs/mockup/`](docs/mockup/), con una imagen
 por cada pantalla y nombres relacionados con los identificadores P-01 a P-06.
+
+La preparación de la sustentación está centralizada en
+[`docs/presentacion/`](docs/presentacion/). Allí se encuentran el PowerPoint,
+el guion de exposición, la guía de marca y los recursos visuales. Las guías de comprensión del
+código para Andrés y Julián están en [`docs/guias/`](docs/guias/).
 
 ## Capturas
 
