@@ -1,0 +1,84 @@
+// El cliente solo puede crear su perfil inicial como Comprador.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function rolActual() {
+      return get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.rol;
+    }
+    function textoValido(valor, maximo) {
+      return valor is string && valor.size() > 0 && valor.size() <= maximo;
+    }
+    function oportunidadValida(d) {
+      return d.keys().hasAll(['propiedadId', 'captador', 'colocador', 'precioVenta',
+        'comisionTotal', 'captadorBp', 'colocadorBp', 'estado', 'creadoPor'])
+        && d.keys().hasOnly(['propiedadId', 'captador', 'colocador', 'precioVenta',
+        'comisionTotal', 'captadorBp', 'colocadorBp', 'estado', 'creadoPor'])
+        && d.creadoPor == request.auth.uid
+        && textoValido(d.propiedadId, 150)
+        && exists(/databases/$(database)/documents/propiedades/$(d.propiedadId))
+        && textoValido(d.captador, 200) && textoValido(d.colocador, 200)
+        && d.precioVenta is int && d.precioVenta > 0 && d.precioVenta <= 9000000000000
+        && d.comisionTotal is int && d.comisionTotal > 0 && d.comisionTotal <= d.precioVenta
+        && d.captadorBp is int && d.captadorBp >= 0 && d.captadorBp <= 10000
+        && d.colocadorBp is int && d.colocadorBp >= 0 && d.colocadorBp <= 10000
+        && d.captadorBp + d.colocadorBp == 10000
+        && d.estado in ['Registrada', 'Reservada'];
+    }
+    match /oportunidades/{id} {
+      allow get: if request.auth != null && rolActual() == 'Agente'
+        && (!exists(/databases/$(database)/documents/oportunidades/$(id))
+          || resource.data.creadoPor == request.auth.uid);
+      allow list: if request.auth != null && rolActual() == 'Agente'
+        && resource.data.creadoPor == request.auth.uid;
+      allow create: if request.auth != null && rolActual() == 'Agente'
+        && oportunidadValida(request.resource.data);
+      allow update: if request.auth != null && rolActual() == 'Agente'
+        && resource.data.creadoPor == request.auth.uid
+        && oportunidadValida(request.resource.data);
+      allow delete: if false;
+    }
+    match /propiedades/{id} {
+      allow read: if request.auth != null
+        && rolActual() in ['Comprador', 'Propietario', 'Agente'];
+      allow create: if request.auth != null
+        && rolActual() in ['Propietario', 'Agente']
+        && request.resource.data.keys().hasAll([
+          'titulo', 'ciudad', 'sector', 'tipo', 'precioPesos', 'habitaciones',
+          'banos', 'area', 'descripcion', 'responsable', 'creadoPor'])
+        && request.resource.data.keys().hasOnly([
+          'titulo', 'ciudad', 'sector', 'tipo', 'precioPesos', 'habitaciones',
+          'banos', 'area', 'descripcion', 'responsable', 'creadoPor'])
+        && request.resource.data.creadoPor == request.auth.uid
+        && textoValido(request.resource.data.titulo, 200)
+        && request.resource.data.ciudad in ['Medellín', 'Envigado']
+        && textoValido(request.resource.data.sector, 300)
+        && request.resource.data.tipo in ['Casa', 'Apartamento']
+        && request.resource.data.precioPesos is int
+        && request.resource.data.precioPesos > 0
+        && request.resource.data.precioPesos <= 9000000000000
+        && request.resource.data.habitaciones is int
+        && request.resource.data.habitaciones > 0
+        && request.resource.data.banos is int && request.resource.data.banos > 0
+        && request.resource.data.area is int && request.resource.data.area > 0
+        && textoValido(request.resource.data.descripcion, 5000)
+        && textoValido(request.resource.data.responsable, 200);
+      // La edición y eliminación se definirán cuando exista ese flujo.
+      allow update, delete: if false;
+    }
+    match /usuarios/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasAll(['id', 'correo', 'rol', 'fechaCreacion'])
+        && request.resource.data.keys().hasOnly(['id', 'correo', 'rol', 'fechaCreacion'])
+        && request.resource.data.id == uid
+        && request.resource.data.correo == request.auth.token.email
+        && request.resource.data.rol == 'Comprador'
+        && request.resource.data.fechaCreacion == request.time;
+      allow list, update, delete: if false;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -4,8 +4,8 @@
 |---|---|
 | Integrantes | Andrés y Julián |
 | Curso y grupo | Programación Móvil (IF2004), grupo 601 |
-| Versión | 1.9, 26 de septiembre de 2026 |
-| Estado | Definición aprobada para el primer entregable |
+| Versión | 2.2, 5 de diciembre de 2026 |
+| Estado | Entregable final en desarrollo; API de conversión implementada, consolidación documental pendiente |
 
 ## Tabla de contenido
 
@@ -115,9 +115,9 @@ en oportunidades de venta inmobiliaria.
 ### 4.1 Inicio de sesión y autorización
 
 El acceso usa correo y contraseña. En el esqueleto navegable se selecciona un
-rol demostrativo para comprobar los recorridos. Cuando se integre Firebase, el
-rol estará asociado con la cuenta y la sesión permanecerá activa hasta que el
-usuario la cierre.
+rol demostrativo para comprobar los recorridos. En el acceso real, el rol se obtiene del perfil de la cuenta y la sesión
+permanece activa hasta que el usuario la cierre. El registro público crea un
+perfil Comprador; Propietario y Agente requieren asignación administrativa.
 
 La interfaz mostrará las opciones correspondientes al rol. Ocultar una opción
 no reemplaza la seguridad: las operaciones sobre datos también deberán ser
@@ -161,7 +161,6 @@ presenta a continuación.
   oportunidad.
 - Edición, desactivación y gestión avanzada de estados de propiedades y
   oportunidades.
-- Material de presentación durante esta etapa del desarrollo.
 
 ## 6. Funcionalidades
 
@@ -446,45 +445,71 @@ resumen informativo antes de guardar la oportunidad.
 | Navegación inicial | `Navigator.push`, `MaterialPageRoute` y `Navigator.pop` |
 | Datos de la primera entrega | Objetos y listas demostrativas en memoria |
 
-La primera entrega no agregará paquetes de navegación, manejo de estado ni
-arquitecturas avanzadas. En una etapa posterior se prevén `firebase_auth`,
-`cloud_firestore` y `firebase_storage` para cumplir RF-14. Las versiones se
-fijarán en `pubspec.yaml` cuando se implemente esa etapa.
+La primera entrega utilizó una estructura sencilla. El 5 de diciembre se aprobó
+la reorganización por capas tomando únicamente la organización del proyecto
+`mvvm_flutter.zip` como referencia. Se mantienen los widgets visuales, los datos
+demostrativos y la navegación. No se agregan dependencias en esta etapa.
 
-### 14.2 Estructura prevista de `lib/`
+Proyecto Firebase comunicado por el equipo: `inmoconecta-714c1`. En el paso
+posterior se vincularon Android y Web y se agregó `firebase_core` 5.2.0 para
+inicializar Firebase al arrancar; véase `docs/firebase.md`.
+La conexión local de acceso consulta Authentication y el perfil en Firestore;
+Firestore está creado en `us-east1` con reglas de perfil propio desplegadas;
+el proveedor de correo y las tres cuentas de prueba se verificaron por API.
+El usuario confirmó en navegador el ingreso, la sesión al recargar y el cierre
+para los tres roles, y el registro de Comprador con posterior reingreso. La
+prueba Android sigue pendiente. El catálogo y el formulario guardan y consultan
+propiedades en Firestore, con persistencia validada manualmente por el usuario.
+Las oportunidades también se guardan en Firestore y son privadas del agente
+creador; su prueba manual sigue pendiente. SQLite y
+los demás requisitos finales siguen pendientes; esta versión no declara el
+entregable final terminado.
+
+### 14.2 Estructura actual de `lib/`
+
+Las preferencias del catálogo conservan ciudad y tipo de inmueble por UID al
+pulsar Filtrar, mediante SharedPreferences local. Se restauran al recargar o
+volver a ingresar en el mismo navegador/origen o dispositivo. No contienen
+credenciales ni sustituyen SQLite. El usuario confirmó la restauración al recargar y volver a ingresar y la
+separación por cuenta. El manejo de errores también tiene pruebas locales.
 
 ```text
 lib/
 ├── main.dart
-├── modelos/
-│   ├── oportunidad.dart
-│   └── propiedad.dart
-└── screen/
-│   ├── acceso_pantalla.dart
-│   ├── catalogo_pantalla.dart
-│   ├── detalle_propiedad_pantalla.dart
-│   ├── formulario_propiedad_pantalla.dart
-│   ├── oportunidades_pantalla.dart
-│   └── registro_oportunidad_pantalla.dart
+├── config/dependencias_demo.dart
+├── domain/
+│   ├── models/
+│   └── reglas/
+├── data/
+│   ├── repository/
+│   └── service/local/
+└── ui/
+    ├── acceso/{view_model,widgets}/
+    ├── catalogo/{view_model,widgets}/
+    ├── detalle_propiedad/widgets/
+    ├── formulario_propiedad/{view_model,widgets}/
+    ├── oportunidades/{view_model,widgets}/
+    ├── registro_oportunidad/{view_model,widgets}/
+    └── core/
 ```
 
 ### 14.3 Tabla de rutas
 
 | ID | Archivo | Se llega desde | Recibe |
 |---|---|---|---|
-| P-01 | `lib/screen/acceso_pantalla.dart` | `main.dart` | Nada |
-| P-02 | `lib/screen/catalogo_pantalla.dart` | P-01 con `Navigator.push` | Rol del usuario |
-| P-03 | `lib/screen/detalle_propiedad_pantalla.dart` | P-02 con `Navigator.push` | Objeto `Propiedad` seleccionado |
-| P-04 | `lib/screen/formulario_propiedad_pantalla.dart` | P-02 con `Navigator.push` | Rol del usuario |
-| P-05 | `lib/screen/oportunidades_pantalla.dart` | P-02 con `Navigator.push` | Rol del usuario |
-| P-06 | `lib/screen/registro_oportunidad_pantalla.dart` | P-05 con `Navigator.push` | Objeto `Oportunidad` opcional |
+| P-01 | `lib/ui/acceso/widgets/acceso_pantalla.dart` | `main.dart` | Nada |
+| P-02 | `lib/ui/catalogo/widgets/catalogo_pantalla.dart` | P-01 con `Navigator.push` | Rol del usuario |
+| P-03 | `lib/ui/detalle_propiedad/widgets/detalle_propiedad_pantalla.dart` | P-02 con `Navigator.push` | Objeto `Propiedad` seleccionado |
+| P-04 | `lib/ui/formulario_propiedad/widgets/formulario_propiedad_pantalla.dart` | P-02 con `Navigator.push` | Rol del usuario |
+| P-05 | `lib/ui/oportunidades/widgets/oportunidades_pantalla.dart` | P-02 con `Navigator.push` | Rol del usuario |
+| P-06 | `lib/ui/registro_oportunidad/widgets/registro_oportunidad_pantalla.dart` | P-05 con `Navigator.push` | Objeto `Oportunidad` opcional |
 
 ### 14.4 Criterios de implementación
 
 - Cada pantalla será un widget ubicado en su propio archivo y contendrá
   `Scaffold`, título y contenido reconocible.
-- Todos los archivos que construyen P-01 a P-06 estarán dentro de
-  `lib/screen/`. No se creará una segunda carpeta para las pantallas.
+- P-01 a P-06 viven en `lib/ui/<funcionalidad>/widgets/`. Se retiró la ubicación
+  anterior `lib/screen/`, sin mantener pantallas duplicadas.
 - `main.dart` configurará el tema y abrirá únicamente P-01.
 - P-02 construirá P-03 con el objeto seleccionado, no con un valor fijo.
 - Los formularios comprobarán campos obligatorios antes de navegar.
@@ -493,7 +518,7 @@ lib/
 
 ### 14.5 Flujo de ramas, aprobación e integración
 
-El trabajo de pantallas se desarrollará en dos etapas consecutivas:
+El primer entregable se organizó en estas dos etapas, ya integradas:
 
 1. Se creará `feature/andres` desde `main` para implementar P-01 a P-03.
 2. Cada paso será revisado y aprobado antes de crear su commit.
@@ -511,6 +536,28 @@ Este orden permite que Julián construya sus pantallas sobre la navegación ya
 integrada de Andrés y deja evidencia separada de los aportes de ambos
 integrantes. Ningún integrante debe fusionar su propio Pull Request.
 
+La etapa final utiliza ramas por funcionalidad. Esta reorganización se prepara
+en `codex/refactor-estructura-mvvm`. La asignación de autoría y los commits se
+revisan con el equipo; no se declaran nuevos aportes respaldados por Git hasta
+que existan las evidencias correspondientes.
+
+### 14.6 Referencia de precio mediante API REST
+
+P-03 añade una tarjeta secundaria con el equivalente aproximado en USD del
+precio en COP, sin modificar el precio del inmueble ni las comisiones.
+`TasaCambioService` hace GET a `https://open.er-api.com/v6/latest/USD`;
+`TasaCambio.desdeJson` valida el resultado, la base USD, la tasa COP positiva
+y la fecha. La conversión divide el precio en pesos entre los COP por dólar.
+`TasaCambioRepository` comparte consultas simultáneas y reutiliza la respuesta
+en memoria durante 24 horas. El widget `ReferenciaDolares` presenta carga,
+resultado o indisponibilidad con reintento manual. Tiempo máximo: ocho segundos.
+No se envían datos de usuarios ni de inmuebles al proveedor, ni se requiere clave.
+Se muestra la atribución enlazada. No es TRM oficial ni cotización de compraventa.
+Sin red se usa la tasa aún vigente en memoria o se muestra el aviso, conservando
+el resto del detalle. La tasa no se persiste entre aperturas de la aplicación.
+Implementación de Andrés; prueba manual de la tarjeta pendiente. Análisis sin
+incidencias, 64 pruebas aprobadas, compilación Web y respuesta real verificados.
+
 ## Historial de cambios
 
 | Versión | Fecha | Cambio | Responsable |
@@ -525,6 +572,10 @@ integrantes. Ningún integrante debe fusionar su propio Pull Request.
 | 1.7 | 26 de septiembre de 2026 | Se aprobó y documentó el mockup de P-04 Formulario de propiedad. | Julián |
 | 1.8 | 26 de septiembre de 2026 | Se aprobó y documentó el mockup de P-05 Lista de oportunidades. | Julián |
 | 1.9 | 26 de septiembre de 2026 | Se aprobó y documentó el mockup de P-06 Registro y cálculo de oportunidad. | Julián |
+| 2.0 | 26 de septiembre de 2026 | Se registró la integración del prototipo navegable y se añadieron la presentación, los recursos de marca y las guías de preparación para la sustentación. | Andrés y Julián |
+| 2.1 | 5 de diciembre de 2026 | Reorganización aprobada en dominio, datos y UI con ViewModels para preparar la entrega final, conservando diseño y funcionamiento. Firebase identificado pero pendiente de integración. | Preparación asistida por Codex; revisión del equipo pendiente |
+
+| 2.2 | 5 de diciembre de 2026 | Se documentó la referencia USD mediante API REST en P-03 (sección 14.6). La consolidación del resto de requisitos de la entrega final sigue pendiente. | Andrés, con apoyo de Codex |
 
 ## Referencias
 
@@ -555,7 +606,8 @@ la estructura del README antes de elaborar esta definición.
 
 Se aceptaron las propuestas que conservan el alcance de InmoConecta y las
 técnicas vistas en clase. Se corrigió la propuesta técnica inicial para no usar
-Riverpod, `go_router` ni Clean Architecture en el esqueleto navegable. Se
-descartó desarrollar la presentación en esta etapa. Andrés y Julián revisarán,
-corregirán y deberán poder explicar cada requerimiento, regla, pantalla y línea
-de código antes de entregar el proyecto.
+Riverpod, `go_router` ni Clean Architecture en el esqueleto navegable. La
+presentación fue preparada con ayuda de Codex, junto con recursos visuales de
+apoyo y dos guías de comprensión del código. Andrés y
+Julián revisarán, corregirán y deberán poder explicar cada requerimiento, regla,
+pantalla y línea de código antes de entregar el proyecto.
