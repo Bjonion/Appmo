@@ -1,3 +1,13 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+import 'data/repository/autenticacion_repository.dart';
+import 'data/repository/perfiles_repository.dart';
+import 'data/service/remote/firebase_autenticacion_service.dart';
+import 'data/service/remote/firestore_perfiles_service.dart';
+import 'ui/sesion/view_model/sesion_view_model.dart';
+import 'ui/sesion/widgets/sesion_pantalla.dart';
+
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:appflutter/firebase_options.dart';
@@ -6,11 +16,20 @@ import 'package:appflutter/ui/acceso/widgets/acceso_pantalla.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  runApp(const MainApp());
+  final sesion = SesionViewModel(
+    AutenticacionRepository(
+      FirebaseAutenticacionService(FirebaseAuth.instance),
+    ),
+    PerfilesRepository(FirestorePerfilesService(FirebaseFirestore.instance)),
+  );
+  runApp(MainApp(inicio: SesionPantalla(sesion: sesion)));
 }
 
 class MainApp extends StatelessWidget {
-  const MainApp({super.key});
+  const MainApp({super.key, this.inicio = const AccesoPantalla()});
+
+  // Las pruebas históricas inyectan el prototipo; main utiliza la sesión real.
+  final Widget inicio;
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +46,7 @@ class MainApp extends StatelessWidget {
         scaffoldBackgroundColor: const Color(0xFFFFFCF8),
         useMaterial3: true,
       ),
-      home: const AccesoPantalla(),
+      home: inicio,
     );
   }
 }

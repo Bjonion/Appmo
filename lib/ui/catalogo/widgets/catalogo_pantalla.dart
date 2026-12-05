@@ -9,7 +9,9 @@ import 'package:appflutter/ui/formulario_propiedad/widgets/formulario_propiedad_
 import 'package:appflutter/ui/oportunidades/widgets/oportunidades_pantalla.dart';
 
 class CatalogoPantalla extends StatefulWidget {
-  const CatalogoPantalla({super.key, required this.rol});
+  const CatalogoPantalla({super.key, required this.rol, this.cerrarSesion});
+
+  final Future<void> Function()? cerrarSesion;
 
   final String rol;
 
@@ -95,7 +97,7 @@ class _CatalogoPantallaState extends State<CatalogoPantalla> {
         actions: [
           IconButton(
             tooltip: 'Cerrar sesión',
-            onPressed: () => Navigator.pop(context),
+            onPressed: widget.cerrarSesion ?? () => Navigator.pop(context),
             icon: const Icon(Icons.logout),
           ),
         ],

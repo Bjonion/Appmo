@@ -5,7 +5,8 @@
 - Proyecto `inmoconecta-714c1`, con acceso verificado mediante Firebase CLI.
 - Android (`com.example.appflutter`) y Web registrados con FlutterFire CLI 1.5.0.
 - `firebase_core` 5.2.0 inicializa Firebase antes de mostrar la aplicación.
-- El acceso y los datos siguen siendo demostrativos; no se implementaron Authentication, Firestore ni Storage.
+- El paso inicial conservó el acceso demostrativo. La conexión posterior de
+  Authentication y perfiles se detalla abajo; Storage sigue pendiente.
 - iOS, macOS y Windows no están configurados.
 - Rama `codex/configuracion-firebase`, basada en `a081d0f`. Ambas etapas requieren revisión mediante PR antes de integrarse.
 
@@ -43,24 +44,43 @@ SDK para el registro de plugins Web. La compilación muestra un aviso no
 bloqueante sobre la fuente CupertinoIcons; falta verificar el arranque y la
 visualización en un dispositivo o navegador.
 
-## Siguiente etapa
+## Acceso y perfil: conexión local
 
-En `codex/andres-authentication` se preparó la base de Authentication con
-`firebase_auth` 7.1.0: identidad sin contraseña, contrato de servicio,
-adaptador Firebase y repositorio con validación y errores en español.
-La capa permite registro, ingreso, cambios de sesión y cierre de sesión.
-Todavía no está conectada a los widgets: las pantallas siguen en modo demo.
+La base de Authentication quedó en `8a709d9`, con autoría de Andrés. El siguiente
+cambio, todavía sin commit, conecta `main` a `SesionViewModel` y `SesionPantalla`.
+El formulario llama a Authentication; sus errores conservan lo escrito y el
+botón se deshabilita mientras se envía. En el acceso real no se elige un rol.
 
-El adaptador usa las operaciones oficiales del SDK. Las pruebas del repositorio
-utilizan un servicio de prueba y no crean usuarios reales. Falta validar el
-adaptador contra Firebase o su emulador y comprobar si el proveedor de correo
-y contraseña está habilitado en el proyecto; no se ha modificado ese ajuste.
+Después de autenticar (incluida una sesión restaurada por el SDK), se consulta
+`usuarios/{uid}` en Firestore, usando el UID de Firebase. El campo `rol` debe ser
+exactamente `Comprador`, `Propietario` o `Agente`. La consulta exige servidor en
+esta etapa: no concede acceso usando un perfil en caché. Un perfil ausente,
+inválido o inaccesible bloquea el catálogo y permite reintentar o cerrar sesión.
+Las respuestas de una consulta anterior se descartan si la sesión cambia.
 
-El siguiente paso será conectar el formulario y resolver el perfil con su rol
-persistido. El selector demostrativo no debe conceder permisos a una cuenta.
-El registro de Firebase crea también una sesión, por lo que se deberá completar
-el perfil antes de permitir acceso al catálogo. Los demás servicios se
-abordarán por etapas. No se almacenarán contraseñas en SQLite ni preferencias.
+Cerrar sesión llama a Firebase y elimina el navegador privado completo. Las
+propiedades y oportunidades todavía son datos demostrativos en memoria.
+`MainApp` permite inyectar una pantalla inicial para las pruebas históricas;
+el punto de entrada `main` siempre construye la sesión real.
+
+### Requisitos remotos pendientes
+
+La consulta por CLI a Firestore devolvió HTTP 403: API no utilizada o
+deshabilitada. No se creó una base ni se habilitó facturación. Antes de una
+prueba real se necesita:
+
+1. Habilitar Firestore y acordar la ubicación de la base `(default)`.
+2. Verificar/habilitar correo y contraseña en Authentication.
+3. Validar y desplegar reglas que permitan leer únicamente el perfil propio.
+4. Crear cuentas de prueba y sus documentos `usuarios/{uid}` desde un entorno
+   administrativo confiable. No permitir que el cliente se asigne `Agente`.
+5. Ejecutar pruebas reales de acceso, restauración y cierre de sesión.
+
+`firestore.rules` es una propuesta local no desplegada: permite obtener el
+perfil propio y deniega escrituras y otras colecciones. No son todavía las
+reglas finales para propiedades y oportunidades. El registro de cuentas y el
+provisionamiento de perfiles se implementarán en el siguiente paso; el método
+de registro del repositorio aún no tiene un formulario conectado.
 
 ## Referencias
 

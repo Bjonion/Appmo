@@ -1,10 +1,13 @@
 import '../view_model/acceso_view_model.dart';
+import '../../../domain/models/error_autenticacion.dart';
 
 import 'package:flutter/material.dart';
 import 'package:appflutter/ui/catalogo/widgets/catalogo_pantalla.dart';
 
 class AccesoPantalla extends StatefulWidget {
-  const AccesoPantalla({super.key});
+  const AccesoPantalla({super.key, this.ingresar});
+
+  final Future<void> Function(String correo, String clave)? ingresar;
 
   @override
   State<AccesoPantalla> createState() => _AccesoPantallaState();
@@ -29,11 +32,38 @@ class _AccesoPantallaState extends State<AccesoPantalla> {
     super.dispose();
   }
 
-  void _ingresar() {
+  bool _enviando = false;
+  String? _error;
+
+  Future<void> _ingresar() async {
+    if (_enviando) return;
     if (!_formKey.currentState!.validate()) {
       return;
     }
 
+    if (widget.ingresar != null) {
+      setState(() {
+        _enviando = true;
+        _error = null;
+      });
+      try {
+        await widget.ingresar!(
+          _correoController.text,
+          _contrasenaController.text,
+        );
+      } catch (e) {
+        if (mounted) {
+          setState(() {
+            _error = e is ErrorAutenticacion
+                ? e.mensaje
+                : 'No fue posible ingresar. Intenta de nuevo.';
+          });
+        }
+      } finally {
+        if (mounted) setState(() => _enviando = false);
+      }
+      return;
+    }
     Navigator.push(
       context,
       MaterialPageRoute<void>(
@@ -103,36 +133,37 @@ class _AccesoPantallaState extends State<AccesoPantalla> {
                               validator: _viewModel.validarContrasena,
                             ),
                             const SizedBox(height: 18),
-                            DropdownButtonFormField<String>(
-                              initialValue: _rolSeleccionado,
-                              decoration: const InputDecoration(
-                                labelText: 'Selecciona tu rol',
-                                prefixIcon: Icon(Icons.people_outline),
-                                border: OutlineInputBorder(),
+                            if (widget.ingresar == null)
+                              DropdownButtonFormField<String>(
+                                initialValue: _rolSeleccionado,
+                                decoration: const InputDecoration(
+                                  labelText: 'Selecciona tu rol',
+                                  prefixIcon: Icon(Icons.people_outline),
+                                  border: OutlineInputBorder(),
+                                ),
+                                items: _roles
+                                    .map(
+                                      (rol) => DropdownMenuItem<String>(
+                                        value: rol,
+                                        child: Text(rol),
+                                      ),
+                                    )
+                                    .toList(),
+                                onChanged: (rol) {
+                                  if (rol != null) {
+                                    setState(() {
+                                      _rolSeleccionado = rol;
+                                    });
+                                  }
+                                },
                               ),
-                              items: _roles
-                                  .map(
-                                    (rol) => DropdownMenuItem<String>(
-                                      value: rol,
-                                      child: Text(rol),
-                                    ),
-                                  )
-                                  .toList(),
-                              onChanged: (rol) {
-                                if (rol != null) {
-                                  setState(() {
-                                    _rolSeleccionado = rol;
-                                  });
-                                }
-                              },
-                            ),
                             const SizedBox(height: 24),
                             SizedBox(
                               height: 52,
                               child: FilledButton(
-                                onPressed: _ingresar,
-                                child: const Text(
-                                  'Ingresar',
+                                onPressed: _enviando ? null : _ingresar,
+                                child: Text(
+                                  _enviando ? 'Ingresando…' : 'Ingresar',
                                   style: TextStyle(
                                     fontSize: 17,
                                     fontWeight: FontWeight.bold,
@@ -140,6 +171,17 @@ class _AccesoPantallaState extends State<AccesoPantalla> {
                                 ),
                               ),
                             ),
+                            if (_error != null)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 12),
+                                child: Text(
+                                  _error!,
+                                  semanticsLabel: _error,
+                                  style: TextStyle(
+                                    color: Theme.of(context).colorScheme.error,
+                                  ),
+                                ),
+                              ),
                             const SizedBox(height: 18),
                             Container(
                               padding: const EdgeInsets.all(14),
@@ -147,7 +189,7 @@ class _AccesoPantallaState extends State<AccesoPantalla> {
                                 color: const Color(0xFFEAF4FA),
                                 borderRadius: BorderRadius.circular(12),
                               ),
-                              child: const Row(
+                              child: Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Icon(
@@ -157,8 +199,9 @@ class _AccesoPantallaState extends State<AccesoPantalla> {
                                   SizedBox(width: 10),
                                   Expanded(
                                     child: Text(
-                                      'Modo demostración: el rol define las '
-                                      'opciones disponibles.',
+                                      widget.ingresar == null
+                                          ? 'Modo demostración: el rol define las opciones disponibles.'
+                                          : 'Ingresa con tu cuenta. Las opciones disponibles dependen del rol de tu perfil.',
                                     ),
                                   ),
                                 ],
