@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:appflutter/ui/core/formato_moneda.dart';
 
 import '../view_model/registro_oportunidad_view_model.dart';
@@ -12,10 +14,12 @@ class RegistroOportunidadPantalla extends StatefulWidget {
     super.key,
     required this.propiedades,
     this.oportunidad,
+    this.guardar,
   });
 
   final List<Propiedad> propiedades;
   final Oportunidad? oportunidad;
+  final Future<void> Function(Oportunidad)? guardar;
 
   @override
   State<RegistroOportunidadPantalla> createState() =>
@@ -27,6 +31,9 @@ class _RegistroOportunidadPantallaState
   final _viewModel = RegistroOportunidadViewModel();
   static const _participantes = RegistroOportunidadViewModel.participantes;
 
+  late final String _id;
+  bool _guardando = false;
+  String? _errorGuardado;
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _precioVentaController;
   late final TextEditingController _comisionController;
@@ -43,7 +50,22 @@ class _RegistroOportunidadPantallaState
   void initState() {
     super.initState();
     final oportunidad = widget.oportunidad;
-    _propiedadSeleccionada = oportunidad?.propiedad ?? widget.propiedades.first;
+    _id = oportunidad?.id.isNotEmpty == true
+        ? oportunidad!.id
+        : List.generate(
+            20,
+            (_) =>
+                'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'[Random.secure()
+                    .nextInt(62)],
+          ).join();
+    _propiedadSeleccionada = oportunidad == null
+        ? widget.propiedades.first
+        : widget.propiedades.firstWhere(
+            (p) =>
+                identical(p, oportunidad.propiedad) ||
+                (p.id.isNotEmpty && p.id == oportunidad.propiedad.id),
+            orElse: () => oportunidad.propiedad,
+          );
     _captadorSeleccionado = oportunidad?.captador;
     _colocadorSeleccionado = oportunidad?.colocador;
     _precioVentaController = TextEditingController(
@@ -137,6 +159,7 @@ class _RegistroOportunidadPantallaState
 
   Oportunidad _crearOportunidad() {
     return _viewModel.crear(
+      id: _id,
       propiedad: _propiedadSeleccionada,
       captador: _captadorSeleccionado!,
       colocador: _colocadorSeleccionado!,
@@ -148,11 +171,28 @@ class _RegistroOportunidadPantallaState
     );
   }
 
-  void _guardarOportunidad() {
+  Future<void> _guardarOportunidad() async {
+    if (_guardando) return;
     if (!_validarYCalcular()) {
       return;
     }
-    Navigator.pop(context, _crearOportunidad());
+    final oportunidad = _crearOportunidad();
+    setState(() {
+      _guardando = true;
+      _errorGuardado = null;
+    });
+    try {
+      await widget.guardar?.call(oportunidad);
+      if (mounted) Navigator.pop(context, oportunidad);
+    } catch (_) {
+      if (mounted) {
+        setState(
+          () => _errorGuardado = 'No se pudo guardar. Revisa tu conexión y permisos. Tus datos siguen en el formulario.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _guardando = false);
+    }
   }
 
   @override
@@ -186,6 +226,11 @@ class _RegistroOportunidadPantallaState
                 fontWeight: FontWeight.bold,
               ),
             ),
+            if (_errorGuardado != null)
+              Text(
+                _errorGuardado!,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
             const SizedBox(height: 18),
             Card(
               child: Padding(
@@ -200,17 +245,23 @@ class _RegistroOportunidadPantallaState
                         prefixIcon: Icon(Icons.home_outlined),
                         border: OutlineInputBorder(),
                       ),
-                      items: widget.propiedades
-                          .map(
-                            (propiedad) => DropdownMenuItem(
-                              value: propiedad,
-                              child: Text(
-                                propiedad.titulo,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          )
-                          .toList(),
+                      items:
+                          (widget.propiedades.contains(_propiedadSeleccionada)
+                                  ? widget.propiedades
+                                  : [
+                                      ...widget.propiedades,
+                                      _propiedadSeleccionada,
+                                    ])
+                              .map(
+                                (propiedad) => DropdownMenuItem(
+                                  value: propiedad,
+                                  child: Text(
+                                    propiedad.titulo,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              )
+                              .toList(),
                       onChanged: (propiedad) {
                         if (propiedad != null) {
                           setState(() => _propiedadSeleccionada = propiedad);
@@ -345,9 +396,9 @@ class _RegistroOportunidadPantallaState
             SizedBox(
               height: 50,
               child: FilledButton.icon(
-                onPressed: _guardarOportunidad,
+                onPressed: _guardando ? null : _guardarOportunidad,
                 icon: const Icon(Icons.save_outlined),
-                label: const Text('Guardar oportunidad'),
+                label: Text(_guardando ? 'Guardando…' : 'Guardar oportunidad'),
               ),
             ),
             const SizedBox(height: 8),

@@ -144,29 +144,35 @@ void main() {
       isNull,
     );
   });
-  test('Crear y actualizar oportunidad conserva conteo, estado y reparto', () {
-    final lista = DependenciasDemo.oportunidades(DatosDemostracion.propiedades);
-    addTearDown(lista.dispose);
-    final vm = RegistroOportunidadViewModel();
-    final anterior = lista.oportunidades.last;
-    final nueva = vm.crear(
-      propiedad: anterior.propiedad,
-      captador: anterior.captador,
-      colocador: anterior.colocador,
-      precioVenta: 400000000,
-      comisionTotal: 12000000,
-      porcentajeCaptador: 60,
-      porcentajeColocador: 40,
-      estado: anterior.estado,
-    );
-    lista.guardar(nueva, anterior: anterior);
-    expect(lista.oportunidades, hasLength(2));
-    expect(lista.oportunidades.last.estado, 'Reservada');
-    expect(nueva.valorCaptador, 7200000);
-    expect(nueva.valorColocador, 4800000);
-    expect(formatearPesos(nueva.valorCaptador), r'$ 7.200.000');
-    lista.guardar(nueva);
-    expect(lista.oportunidades, hasLength(3));
-    expect(lista.oportunidades.first, same(nueva));
-  });
+  test(
+    'Crear y actualizar oportunidad conserva conteo, estado y reparto',
+    () async {
+      final lista = DependenciasDemo.oportunidades(
+        DatosDemostracion.propiedades,
+      );
+      addTearDown(lista.dispose);
+      await lista.cargar();
+      final vm = RegistroOportunidadViewModel();
+      final anterior = lista.oportunidades.last;
+      final nueva = vm.crear(
+        propiedad: anterior.propiedad,
+        captador: anterior.captador,
+        colocador: anterior.colocador,
+        precioVenta: 400000000,
+        comisionTotal: 12000000,
+        porcentajeCaptador: 60,
+        porcentajeColocador: 40,
+        estado: anterior.estado,
+      );
+      await lista.guardar(nueva, anterior: anterior);
+      expect(lista.oportunidades, hasLength(2));
+      expect(lista.oportunidades.last.estado, 'Reservada');
+      expect(nueva.valorCaptador, 7200000);
+      expect(nueva.valorColocador, 4800000);
+      expect(formatearPesos(nueva.valorCaptador), r'$ 7.200.000');
+      await lista.guardar(nueva);
+      expect(lista.oportunidades, hasLength(3));
+      expect(lista.oportunidades.first, same(nueva));
+    },
+  );
 }

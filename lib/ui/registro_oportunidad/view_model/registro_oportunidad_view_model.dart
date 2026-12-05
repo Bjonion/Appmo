@@ -44,8 +44,11 @@ class RegistroOportunidadViewModel {
     }
 
     final numero = double.tryParse(valor!.trim().replaceAll(',', '.'));
-    if (numero == null || numero < 0 || numero > 100) {
+    if (numero == null || !numero.isFinite || numero < 0 || numero > 100) {
       return 'Usa un valor entre 0 y 100';
+    }
+    if ((numero * 100 - (numero * 100).round()).abs() > 0.000001) {
+      return 'Usa como máximo dos decimales';
     }
     return null;
   }
@@ -62,6 +65,7 @@ class RegistroOportunidadViewModel {
     porcentajeColocador: porcentajeColocador,
   );
   Oportunidad crear({
+    String id = '',
     required Propiedad propiedad,
     required String captador,
     required String colocador,
@@ -71,6 +75,7 @@ class RegistroOportunidadViewModel {
     required double porcentajeColocador,
     required String estado,
   }) => Oportunidad(
+    id: id,
     propiedad: propiedad,
     captador: captador,
     colocador: colocador,

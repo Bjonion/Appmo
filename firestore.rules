@@ -8,6 +8,35 @@ service cloud.firestore {
     function textoValido(valor, maximo) {
       return valor is string && valor.size() > 0 && valor.size() <= maximo;
     }
+    function oportunidadValida(d) {
+      return d.keys().hasAll(['propiedadId', 'captador', 'colocador', 'precioVenta',
+        'comisionTotal', 'captadorBp', 'colocadorBp', 'estado', 'creadoPor'])
+        && d.keys().hasOnly(['propiedadId', 'captador', 'colocador', 'precioVenta',
+        'comisionTotal', 'captadorBp', 'colocadorBp', 'estado', 'creadoPor'])
+        && d.creadoPor == request.auth.uid
+        && textoValido(d.propiedadId, 150)
+        && exists(/databases/$(database)/documents/propiedades/$(d.propiedadId))
+        && textoValido(d.captador, 200) && textoValido(d.colocador, 200)
+        && d.precioVenta is int && d.precioVenta > 0 && d.precioVenta <= 9000000000000
+        && d.comisionTotal is int && d.comisionTotal > 0 && d.comisionTotal <= d.precioVenta
+        && d.captadorBp is int && d.captadorBp >= 0 && d.captadorBp <= 10000
+        && d.colocadorBp is int && d.colocadorBp >= 0 && d.colocadorBp <= 10000
+        && d.captadorBp + d.colocadorBp == 10000
+        && d.estado in ['Registrada', 'Reservada'];
+    }
+    match /oportunidades/{id} {
+      allow get: if request.auth != null && rolActual() == 'Agente'
+        && (!exists(/databases/$(database)/documents/oportunidades/$(id))
+          || resource.data.creadoPor == request.auth.uid);
+      allow list: if request.auth != null && rolActual() == 'Agente'
+        && resource.data.creadoPor == request.auth.uid;
+      allow create: if request.auth != null && rolActual() == 'Agente'
+        && oportunidadValida(request.resource.data);
+      allow update: if request.auth != null && rolActual() == 'Agente'
+        && resource.data.creadoPor == request.auth.uid
+        && oportunidadValida(request.resource.data);
+      allow delete: if false;
+    }
     match /propiedades/{id} {
       allow read: if request.auth != null
         && rolActual() in ['Comprador', 'Propietario', 'Agente'];

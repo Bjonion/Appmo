@@ -1,3 +1,5 @@
+import '../../../data/repository/oportunidades_repository.dart';
+
 import 'package:appflutter/config/dependencias_demo.dart';
 import 'package:appflutter/ui/core/formato_moneda.dart';
 
@@ -12,9 +14,11 @@ class OportunidadesPantalla extends StatefulWidget {
   const OportunidadesPantalla({
     super.key,
     required this.rol,
+    this.repository,
     required this.propiedades,
   });
 
+  final OportunidadesRepository? repository;
   final String rol;
   final List<Propiedad> propiedades;
 
@@ -28,8 +32,11 @@ class _OportunidadesPantallaState extends State<OportunidadesPantalla> {
   @override
   void initState() {
     super.initState();
-    _viewModel = DependenciasDemo.oportunidades(widget.propiedades)
-      ..addListener(_actualizar);
+    _viewModel = widget.repository == null
+        ? DependenciasDemo.oportunidades(widget.propiedades)
+        : OportunidadesViewModel(widget.repository!);
+    _viewModel.addListener(_actualizar);
+    _viewModel.cargar();
   }
 
   void _actualizar() => setState(() {});
@@ -47,6 +54,8 @@ class _OportunidadesPantallaState extends State<OportunidadesPantalla> {
         builder: (context) => RegistroOportunidadPantalla(
           propiedades: widget.propiedades,
           oportunidad: oportunidad,
+          guardar: (resultado) =>
+              _viewModel.guardar(resultado, anterior: oportunidad),
         ),
       ),
     );
@@ -54,8 +63,6 @@ class _OportunidadesPantallaState extends State<OportunidadesPantalla> {
     if (!mounted || resultado == null) {
       return;
     }
-
-    _viewModel.guardar(resultado, anterior: oportunidad);
 
     ScaffoldMessenger.of(context)
         .showSnackBar(const SnackBar(content: Text('Oportunidad guardada.')));
@@ -65,6 +72,14 @@ class _OportunidadesPantallaState extends State<OportunidadesPantalla> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        actions: [
+          if (widget.repository != null)
+            IconButton(
+              tooltip: 'Actualizar oportunidades',
+              onPressed: _viewModel.cargando ? null : _viewModel.cargar,
+              icon: const Icon(Icons.refresh),
+            ),
+        ],
         titleSpacing: 0,
         title: const Row(
           children: [
@@ -128,21 +143,36 @@ class _OportunidadesPantallaState extends State<OportunidadesPantalla> {
           SizedBox(
             height: 50,
             child: FilledButton.icon(
-              onPressed: _abrirRegistro,
+              onPressed: widget.propiedades.isEmpty ? null : _abrirRegistro,
               icon: const Icon(Icons.add_circle_outline),
               label: const Text('Nueva oportunidad'),
             ),
           ),
           const SizedBox(height: 18),
-          ..._oportunidades.map(
-            (oportunidad) => Padding(
-              padding: const EdgeInsets.only(bottom: 14),
-              child: _TarjetaOportunidad(
-                oportunidad: oportunidad,
-                onTap: () => _abrirRegistro(oportunidad),
+          if (_viewModel.cargando)
+            const Center(child: CircularProgressIndicator())
+          else if (_viewModel.error != null)
+            Column(
+              children: [
+                Text(_viewModel.error!),
+                TextButton(
+                  onPressed: _viewModel.cargar,
+                  child: const Text('Reintentar'),
+                ),
+              ],
+            )
+          else if (_oportunidades.isEmpty)
+            const Text('Aún no tienes oportunidades registradas.')
+          else
+            ..._oportunidades.map(
+              (oportunidad) => Padding(
+                padding: const EdgeInsets.only(bottom: 14),
+                child: _TarjetaOportunidad(
+                  oportunidad: oportunidad,
+                  onTap: () => _abrirRegistro(oportunidad),
+                ),
               ),
             ),
-          ),
         ],
       ),
     );

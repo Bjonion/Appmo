@@ -9,9 +9,9 @@ class OportunidadesMemoriaService implements OportunidadesService {
     : _datos = DatosDemostracion.oportunidades(propiedades);
   final List<Oportunidad> _datos;
   @override
-  List<Oportunidad> consultar() => List.unmodifiable(_datos);
+  Future<List<Oportunidad>> consultar() async => List.unmodifiable(_datos);
   @override
-  void guardar(Oportunidad resultado, {Oportunidad? anterior}) {
+  Future<void> guardar(Oportunidad resultado, {Oportunidad? anterior}) async {
     if (anterior == null) {
       _datos.insert(0, resultado);
     } else {

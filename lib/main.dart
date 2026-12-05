@@ -1,3 +1,5 @@
+import 'data/repository/oportunidades_repository.dart';
+import 'data/service/remote/firestore_oportunidades_service.dart';
 import 'data/repository/propiedades_repository.dart';
 import 'data/service/remote/firestore_propiedades_service.dart';
 
@@ -29,6 +31,9 @@ Future<void> main() async {
     MainApp(
       inicio: SesionPantalla(
         sesion: sesion,
+        oportunidades: (uid) => OportunidadesRepository(
+          FirestoreOportunidadesService(FirebaseFirestore.instance, uid),
+        ),
         propiedades: (uid) => PropiedadesRepository(
           FirestorePropiedadesService(FirebaseFirestore.instance, uid),
         ),

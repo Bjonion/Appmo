@@ -221,3 +221,53 @@ El usuario confirmó el 5 de diciembre de 2026 la prueba manual en Web:
 publicar desde P-04, recargar e ingresar como Comprador conserva la propiedad
 y permite abrir su detalle. El catálogo puede actualizarse con su botón de
 recarga; todavía no escucha cambios de otras sesiones en tiempo real.
+
+## Oportunidades persistentes — rama de Julián
+
+La rama `codex/julian-oportunidades-firestore` parte del commit de propiedades
+`b898719`. Los PR deben revisarse en orden de dependencia; no se ha hecho push
+ni merge de estos cambios desde el asistente.
+
+`FirestoreOportunidadesService` consulta solo `creadoPor == UID` y resuelve la
+propiedad asociada por `propiedadId`. La lista muestra carga, vacío, error y
+reintento; se puede actualizar desde la barra superior. El formulario espera
+confirmación remota antes de regresar y conserva valores ante un fallo. El ID
+es estable para reintentos y para editar. Los participantes siguen siendo los
+nombres de ejemplo del selector: no representan otras cuentas con acceso.
+
+Solo Agente puede crear, leer y actualizar sus oportunidades. Las reglas
+impiden cambiar el creador, consultar datos de otro agente, referenciar un
+inmueble inexistente y guardar una comisión o reparto inválidos. No se permite
+eliminar. Las consultas se filtran por creador, porque las reglas no filtran
+resultados por sí mismas.
+
+Los montos de entrada son pesos enteros; el reparto usa puntos básicos enteros
+(50 % = 5000, total = 10000). Se admiten como máximo dos decimales en porcentajes.
+El valor de la punta captadora se redondea a centavos; la colocadora recibe el
+resto, conservando la comisión total. El 3 % sigue siendo un ejemplo, no un
+límite implementado. No se envían pagos ni notificaciones.
+
+Las escrituras usan transacciones y fallan sin conexión, sin encolarse de forma
+silenciosa. La edición simultánea del mismo registro por la misma cuenta usa
+el último guardado válido; aún no hay un control de versiones presentado al
+usuario. Las fuentes en memoria se mantienen exclusivamente para pruebas del
+prototipo. No hay SQLite ni consulta sin conexión en esta etapa.
+
+Validación: 36 pruebas locales aprobadas (35 en la suite y la prueba adicional
+del formulario remoto), análisis sin incidencias y compilación Web correcta.
+`node scripts/verificar_oportunidades_remotas.mjs` verificó creación, edición y
+consulta propias; rechazo a otro agente, Comprador, Propietario y anónimos;
+y rechazo a reparto inválido, comisión superior a venta, inmueble inexistente
+y UID falso. Se conserva la oportunidad sintética
+`prueba-persistencia-oportunidad` para la demostración.
+
+Para comprobar aislamiento se creó un segundo agente ficticio:
+`inmoconecta.prueba.agente2@example.com`. Sus credenciales y UID están en
+`.env.agente2-prueba.json`, con permisos 600 y excluido de Git. No se cambiaron
+los roles de las cuentas anteriores ni se eliminaron datos. La prueba remota
+requiere ese archivo y `.env.cuentas-prueba.json`, sin imprimir sus secretos.
+
+El usuario confirmó la validación manual en Web el 5 de diciembre de 2026:
+crear una oportunidad, cambiar el reparto a 60/40 y volver a ingresar conserva
+los valores y no duplica el registro. Comprador y
+Propietario no deben ver la acción Oportunidades.

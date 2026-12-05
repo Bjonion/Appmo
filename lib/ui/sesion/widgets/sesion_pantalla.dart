@@ -1,3 +1,4 @@
+import '../../../data/repository/oportunidades_repository.dart';
 import '../../../data/repository/propiedades_repository.dart';
 
 import 'package:flutter/material.dart';
@@ -7,8 +8,14 @@ import '../../catalogo/widgets/catalogo_pantalla.dart';
 import '../view_model/sesion_view_model.dart';
 
 class SesionPantalla extends StatelessWidget {
-  const SesionPantalla({super.key, required this.sesion, this.propiedades});
+  const SesionPantalla({
+    super.key,
+    required this.sesion,
+    this.propiedades,
+    this.oportunidades,
+  });
   final PropiedadesRepository Function(String uid)? propiedades;
+  final OportunidadesRepository Function(String uid)? oportunidades;
   final SesionViewModel sesion;
 
   Future<void> _salir(BuildContext context) async {
@@ -69,6 +76,7 @@ class SesionPantalla extends StatelessWidget {
           builder: (context) => CatalogoPantalla(
             rol: perfil.rol,
             repository: propiedades?.call(perfil.id),
+            oportunidadesRepository: oportunidades?.call(perfil.id),
             cerrarSesion: () => _salir(context),
           ),
         ),

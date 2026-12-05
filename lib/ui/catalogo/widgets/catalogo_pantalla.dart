@@ -1,3 +1,4 @@
+import '../../../data/repository/oportunidades_repository.dart';
 import '../../../data/repository/propiedades_repository.dart';
 
 import 'package:appflutter/config/dependencias_demo.dart';
@@ -16,9 +17,11 @@ class CatalogoPantalla extends StatefulWidget {
     required this.rol,
     this.cerrarSesion,
     this.repository,
+    this.oportunidadesRepository,
   });
 
   final PropiedadesRepository? repository;
+  final OportunidadesRepository? oportunidadesRepository;
 
   final Future<void> Function()? cerrarSesion;
 
@@ -84,6 +87,7 @@ class _CatalogoPantallaState extends State<CatalogoPantalla> {
       MaterialPageRoute<void>(
         builder: (context) => OportunidadesPantalla(
           rol: widget.rol,
+          repository: widget.oportunidadesRepository,
           propiedades: List<Propiedad>.unmodifiable(_propiedades),
         ),
       ),

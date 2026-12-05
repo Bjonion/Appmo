@@ -459,8 +459,9 @@ el proveedor de correo y las tres cuentas de prueba se verificaron por API.
 El usuario confirmó en navegador el ingreso, la sesión al recargar y el cierre
 para los tres roles, y el registro de Comprador con posterior reingreso. La
 prueba Android sigue pendiente. El catálogo y el formulario guardan y consultan
-propiedades en Firestore; las oportunidades continúan en memoria. La prueba
-manual de persistencia de propiedades, SQLite y
+propiedades en Firestore, con persistencia validada manualmente por el usuario.
+Las oportunidades también se guardan en Firestore y son privadas del agente
+creador; su prueba manual sigue pendiente. SQLite y
 los demás requisitos finales siguen pendientes; esta versión no declara el
 entregable final terminado.
 
